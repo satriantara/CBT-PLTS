@@ -108,6 +108,26 @@
           <span id="mobile-progress-pill">0/30</span>
         </button>
 
+        <!-- Tombol Pengaturan Koneksi Google Spreadsheet (Guru) -->
+        <button
+          id="btn-open-sheet-modal"
+          type="button"
+          class="relative inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:px-3"
+          title="Pengaturan Koneksi Google Spreadsheet"
+          aria-label="Pengaturan Koneksi Google Spreadsheet"
+        >
+          <svg class="h-4 w-4 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 9h18M3 15h18M9 3v18" />
+          </svg>
+          <span class="hidden sm:inline">Spreadsheet</span>
+          <span
+            id="sheet-status-dot"
+            class="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-500"
+            title="Belum terhubung ke Spreadsheet"
+          ></span>
+        </button>
+
         <!-- Toggle Tema Gelap/Terang -->
         <button
           id="theme-toggle-btn"
@@ -543,6 +563,14 @@
             <!-- Pesan Umpan Balik Umum -->
             <div id="res-overall-feedback" class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300 sm:text-sm"></div>
 
+            <!-- Status Sinkronisasi Google Spreadsheet Guru -->
+            <div
+              id="sheet-sync-banner"
+              class="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs dark:border-slate-700 dark:bg-slate-800/50 sm:flex-row sm:items-center sm:justify-between no-print"
+            >
+              <!-- Konten status sinkronisasi dirender dinamis via JS -->
+            </div>
+
             <!-- Tombol Aksi -->
             <div class="flex flex-wrap gap-2.5 pt-1 no-print">
               <button
@@ -699,6 +727,139 @@
           Ya, Kumpulkan &amp; Skor
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL INTEGRASI GOOGLE SPREADSHEET ===================== -->
+  <div id="sheet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm no-print" role="dialog" aria-modal="true" aria-labelledby="sheet-modal-title">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6">
+      <!-- Header Modal -->
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+        <div class="flex items-start gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18M3 15h18M9 3v18" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="sheet-modal-title" class="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+              Integrasi Google Spreadsheet (Rekap Guru)
+            </h3>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Nilai otomatis dipisahkan ke tab berbeda sesuai mode: <strong>Rekap Latihan</strong> dan <strong>Rekap Ujian CBT</strong>.
+            </p>
+          </div>
+        </div>
+        <button
+          id="sheet-modal-close"
+          type="button"
+          class="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          aria-label="Tutup jendela pengaturan Spreadsheet"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Status Koneksi Saat Ini -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
+        <div class="flex items-center gap-2 text-xs">
+          <span id="sheet-modal-dot" class="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-500"></span>
+          <span id="sheet-modal-status-text" class="font-semibold text-slate-700 dark:text-slate-200">Belum terhubung</span>
+        </div>
+        <span id="sheet-modal-source" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
+      </div>
+
+      <!-- Ringkasan Pembagian Tab Otomatis -->
+      <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div class="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 text-[11px] text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">
+          <span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-blue-700"></span>
+          <span>Mode Latihan &rarr; <strong>Rekap Latihan</strong></span>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-100/90 px-3 py-2 text-[11px] text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+          <span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-slate-900 dark:bg-slate-300"></span>
+          <span>Mode Ujian &rarr; <strong>Rekap Ujian CBT</strong></span>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[11px] text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+          <span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-emerald-600"></span>
+          <span>Tes Guru &rarr; <strong>Tes Koneksi</strong></span>
+        </div>
+      </div>
+
+      <!-- Input URL Web App Apps Script -->
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="sheet-url-input" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            URL Web App Google Apps Script
+          </label>
+          <input
+            id="sheet-url-input"
+            type="url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 dark:border-slate-600 dark:bg-slate-950 dark:text-white sm:text-sm"
+          />
+          <p id="sheet-url-error" class="mt-1.5 hidden rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="btn-save-sheet-url"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 sm:text-sm"
+          >
+            Simpan &amp; Hubungkan
+          </button>
+          <button
+            id="btn-test-sheet-url"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-blue-300 bg-blue-50 px-4 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-300 sm:text-sm"
+          >
+            Tes Kirim Data
+          </button>
+          <button
+            id="btn-clear-sheet-url"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 active:scale-95 dark:border-rose-500/30 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-500/10 sm:text-sm"
+          >
+            Putus Koneksi
+          </button>
+        </div>
+      </div>
+
+      <!-- Panduan Langkah Pemasangan untuk Guru -->
+      <div class="mt-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/40">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+          Panduan Setup Guru (Sekali Saja)
+        </h4>
+        <ol class="mt-2.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <li>Buat <strong>Google Spreadsheet</strong> baru untuk rekap nilai kelas.</li>
+          <li>Buka menu <strong>Ekstensi &rarr; Apps Script</strong>, hapus kode bawaan, lalu salin dan tempel kode di bawah ini. Klik <strong>Simpan</strong>.</li>
+          <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment baru</strong>, pilih jenis <strong>Aplikasi web (Web app)</strong>.</li>
+          <li>Atur <em>Jalankan sebagai</em>: <strong>Saya (Me)</strong> dan <em>Yang memiliki akses</em>: <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong> dan izinkan akses.</li>
+          <li>Salin <strong>URL Aplikasi web</strong> (berakhiran <code class="rounded bg-slate-200 px-1 font-mono dark:bg-slate-700">/exec</code>), lalu tempelkan pada kolom di atas.</li>
+          <li><strong>Jika Memperbarui Kode Lama:</strong> Buka <strong>Terapkan &rarr; Kelola deployment &rarr; Edit (ikon pensil)</strong>, pilih <strong>Versi baru</strong>, lalu klik <strong>Terapkan</strong> agar URL lama otomatis memakai pemisahan tab baru.</li>
+          <li><strong>Tips Distribusi ke Siswa:</strong> Agar siswa tidak perlu menempel URL sendiri, tempel URL tersebut ke variabel <code class="rounded bg-slate-200 px-1 font-mono dark:bg-slate-700">DEFAULT_SHEET_WEBHOOK_URL</code> di dalam file HTML ini sebelum dibagikan.</li>
+        </ol>
+
+        <!-- Blok Kode Google Apps Script -->
+        <div class="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-900 text-slate-100 dark:border-slate-700">
+          <div class="flex items-center justify-between border-b border-slate-700 bg-slate-800/90 px-3 py-2">
+            <span class="font-mono text-[11px] font-semibold text-emerald-400">Code.gs (Google Apps Script)</span>
+            <button
+              id="btn-copy-apps-script"
+              type="button"
+              class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-500 active:scale-95"
+            >
+              Salin Kode
+            </button>
+          </div>
+          <pre class="max-h-52 overflow-auto p-3 text-[11px] leading-relaxed"><code id="apps-script-code"></code></pre>
+        </div>
+      </div>
+
+      <p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+        Catatan untuk siswa: Jika indikator di kanan atas sudah berwarna <strong>hijau</strong>, Anda tidak perlu mengubah pengaturan ini.
+      </p>
     </div>
   </div>
 
@@ -1554,9 +1715,112 @@
       const EXAM_DURATION_SEC = 45 * 60; // 45 menit
       const STORAGE_HISTORY_KEY = 'cbt_plts_tpack_history_v1';
       const STORAGE_THEME_KEY = 'cbt_plts_tpack_theme_v1';
+      const STORAGE_SHEET_URL_KEY = 'cbt_plts_tpack_sheet_url_v1';
+      // Guru: tempel URL Web App Apps Script di bawah ini agar otomatis terhubung untuk semua siswa
+      const DEFAULT_SHEET_WEBHOOK_URL = '';
       const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
       const KKM_SCORE = 75;
       const RING_CIRCUMFERENCE = 326.73;
+
+      // Template kode Google Apps Script (Code.gs) untuk disalin oleh guru
+      // Otomatis memisahkan tab: "Rekap Latihan", "Rekap Ujian CBT", dan "Tes Koneksi"
+      const APPS_SCRIPT_TEMPLATE = [
+        'var SHEET_HEADERS = [',
+        '  "Waktu Kirim", "Nama Lengkap", "NIM / Absen", "Kelas / Semester",',
+        '  "Mode Pengerjaan", "Skor Akhir", "Predikat", "Benar", "Salah",',
+        '  "Kosong", "Waktu Pakai", "Topik 1 (%)", "Topik 2 (%)",',
+        '  "Topik 3 (%)", "Topik 4 (%)", "Topik 5 (%)", "Detail Status (Q1-Q30)"',
+        '];',
+        '',
+        'function doGet() {',
+        '  return ContentService',
+        '    .createTextOutput(JSON.stringify({ status: "ok", message: "Endpoint CBT PLTS aktif (tab Latihan & Ujian terpisah)." }))',
+        '    .setMimeType(ContentService.MimeType.JSON);',
+        '}',
+        '',
+        'function safeCell(val) {',
+        '  var s = String(val == null ? "-" : val);',
+        '  return /^[=+\\-@]/.test(s) ? "\'" + s : s;',
+        '}',
+        '',
+        'function resolveSheetConfig(data) {',
+        '  var key = String(data.modeKey || "").toLowerCase();',
+        '  var label = String(data.mode || "").toLowerCase();',
+        '  if (key === "test" || label.indexOf("tes koneksi") !== -1) {',
+        '    return { name: "Tes Koneksi", color: "#059669" };',
+        '  }',
+        '  if (key === "practice" || label.indexOf("latihan") !== -1) {',
+        '    return { name: "Rekap Latihan", color: "#1d4ed8" };',
+        '  }',
+        '  return { name: "Rekap Ujian CBT", color: "#0f172a" };',
+        '}',
+        '',
+        'function ensureSheet(ss, sheetName, headerColor) {',
+        '  var sheet = ss.getSheetByName(sheetName);',
+        '  if (!sheet) {',
+        '    sheet = ss.insertSheet(sheetName);',
+        '    sheet.setTabColor(headerColor);',
+        '  }',
+        '  if (sheet.getLastRow() === 0) {',
+        '    sheet.appendRow(SHEET_HEADERS);',
+        '    sheet.getRange(1, 1, 1, SHEET_HEADERS.length)',
+        '      .setFontWeight("bold")',
+        '      .setBackground(headerColor)',
+        '      .setFontColor("#ffffff")',
+        '      .setHorizontalAlignment("center");',
+        '    sheet.setFrozenRows(1);',
+        '  }',
+        '  return sheet;',
+        '}',
+        '',
+        'function doPost(e) {',
+        '  var lock = LockService.getScriptLock();',
+        '  lock.waitLock(15000);',
+        '  try {',
+        '    var ss = SpreadsheetApp.getActiveSpreadsheet();',
+        '    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";',
+        '    var data = JSON.parse(raw);',
+        '    var config = resolveSheetConfig(data);',
+        '',
+        '    // Saat tes koneksi, buat juga kerangka tab Latihan & Ujian agar siap dipakai',
+        '    if (config.name === "Tes Koneksi") {',
+        '      ensureSheet(ss, "Rekap Latihan", "#1d4ed8");',
+        '      ensureSheet(ss, "Rekap Ujian CBT", "#0f172a");',
+        '    }',
+        '',
+        '    var sheet = ensureSheet(ss, config.name, config.color);',
+        '    sheet.appendRow([',
+        '      new Date(),',
+        '      safeCell(data.nama),',
+        '      "\'" + String(data.nim == null ? "-" : data.nim),',
+        '      safeCell(data.kelas || "Kelas 39 / Smt 5"),',
+        '      safeCell(data.mode),',
+        '      Number(data.skor || 0),',
+        '      safeCell(data.predikat),',
+        '      Number(data.benar || 0),',
+        '      Number(data.salah || 0),',
+        '      Number(data.kosong || 0),',
+        '      safeCell(data.waktu),',
+        '      Number(data.t1_pct || 0),',
+        '      Number(data.t2_pct || 0),',
+        '      Number(data.t3_pct || 0),',
+        '      Number(data.t4_pct || 0),',
+        '      Number(data.t5_pct || 0),',
+        '      safeCell(data.detail)',
+        '    ]);',
+        '',
+        '    return ContentService',
+        '      .createTextOutput(JSON.stringify({ status: "ok", sheet: config.name, message: "Nilai berhasil direkap ke tab " + config.name + "." }))',
+        '      .setMimeType(ContentService.MimeType.JSON);',
+        '  } catch (err) {',
+        '    return ContentService',
+        '      .createTextOutput(JSON.stringify({ status: "error", message: String(err) }))',
+        '      .setMimeType(ContentService.MimeType.JSON);',
+        '  } finally {',
+        '    lock.releaseLock();',
+        '  }',
+        '}',
+      ].join('\n');
 
       const state = {
         studentName: '',
@@ -1574,6 +1838,7 @@
         reviewFilter: 'all', // 'all' | 'correct' | 'wrong' | 'empty'
         reviewTopicFilter: 'all', // 'all' | '1'..'5'
         lastResult: null,
+        sheetSyncState: 'idle', // 'idle' | 'sending' | 'sent' | 'error' | 'unconfigured'
       };
 
       let toastTimer = null;
@@ -2311,11 +2576,22 @@
           minute: '2-digit',
         });
         const modeLabel = state.mode === 'practice' ? 'Mode Latihan' : 'Mode Ujian CBT';
+        // Susun rincian status per nomor soal asli (Q1–Q30) agar konsisten walau soal diacak
+        const detailStatus = [...state.activeQuestions]
+          .sort((a, b) => a.id - b.id)
+          .map((q) => {
+            const ans = state.answers[q.id];
+            const st = ans === undefined ? 'K' : ans === q.correct ? 'B' : 'S';
+            return `Q${q.id}:${st}`;
+          })
+          .join(' ');
 
         state.lastResult = {
           name: state.studentName || 'Peserta',
           id: state.studentId || '-',
+          modeKey: state.mode,
           modeLabel,
+          targetSheet: state.mode === 'practice' ? 'Rekap Latihan' : 'Rekap Ujian CBT',
           date: nowStr,
           score,
           predicate: predicate.label,
@@ -2325,6 +2601,8 @@
           total,
           elapsedFormatted: formatTime(state.elapsedSec),
           byTopic,
+          detail: detailStatus,
+          sentToSheet: false,
         };
 
         saveHistory({
@@ -2361,6 +2639,13 @@
         renderReviewList();
 
         switchView('result');
+
+        // Kirim otomatis nilai ke Google Spreadsheet bila URL Web App sudah terhubung
+        if (getSheetWebhookUrl()) {
+          submitCurrentResultToSheet();
+        } else {
+          renderSheetSyncBanner('unconfigured');
+        }
 
         requestAnimationFrame(() => {
           setTimeout(() => {
@@ -2615,6 +2900,284 @@
       }
 
       // =========================================================================
+      // 11B. INTEGRASI GOOGLE SPREADSHEET (GOOGLE APPS SCRIPT WEB APP)
+      // =========================================================================
+      function isValidAppsScriptUrl(url) {
+        if (!url || typeof url !== 'string') return false;
+        const trimmed = url.trim();
+        return /^https:\/\/script\.google\.com\/macros\/s\/[^/\s]+\/exec(\?.*)?$/i.test(trimmed);
+      }
+
+      function getSheetUrlInfo() {
+        // Prioritas 1: Parameter URL (?sheetUrl=...) untuk tautan siap pakai dari guru
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const paramUrl = (params.get('sheetUrl') || '').trim();
+          if (isValidAppsScriptUrl(paramUrl)) {
+            return { url: paramUrl, source: 'Parameter tautan (?sheetUrl)' };
+          }
+        } catch (err) {
+          // Abaikan jika URLSearchParams tidak tersedia
+        }
+
+        // Prioritas 2: Pengaturan tersimpan di browser (localStorage)
+        try {
+          const savedUrl = (localStorage.getItem(STORAGE_SHEET_URL_KEY) || '').trim();
+          if (isValidAppsScriptUrl(savedUrl)) {
+            return { url: savedUrl, source: 'Pengaturan browser lokal' };
+          }
+        } catch (err) {
+          // Abaikan jika localStorage dibatasi
+        }
+
+        // Prioritas 3: Konstanta default yang ditanam guru di kode file HTML
+        const defaultUrl = String(DEFAULT_SHEET_WEBHOOK_URL || '').trim();
+        if (isValidAppsScriptUrl(defaultUrl)) {
+          return { url: defaultUrl, source: 'Tertanam di kode file' };
+        }
+
+        return { url: '', source: '' };
+      }
+
+      function getSheetWebhookUrl() {
+        return getSheetUrlInfo().url;
+      }
+
+      function updateSheetStatusIndicators() {
+        const info = getSheetUrlInfo();
+        const connected = Boolean(info.url);
+
+        const headerDot = $('sheet-status-dot');
+        if (headerDot) {
+          headerDot.className = connected
+            ? 'h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-emerald-500/30'
+            : 'h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-500';
+          headerDot.title = connected
+            ? `Terhubung ke Google Spreadsheet (${info.source})`
+            : 'Belum terhubung ke Spreadsheet';
+        }
+
+        const modalDot = $('sheet-modal-dot');
+        const modalStatus = $('sheet-modal-status-text');
+        const modalSource = $('sheet-modal-source');
+        if (modalDot && modalStatus && modalSource) {
+          modalDot.className = connected
+            ? 'h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/30'
+            : 'h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-500';
+          modalStatus.textContent = connected
+            ? 'Terhubung ke Google Spreadsheet'
+            : 'Belum terhubung';
+          modalSource.textContent = connected ? `Sumber: ${info.source}` : '';
+        }
+      }
+
+      function buildSheetPayload(res) {
+        const topicPct = (id) => {
+          const stat = res.byTopic && res.byTopic[id];
+          return stat && stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+        };
+
+        const inferredModeKey =
+          res.modeKey ||
+          (String(res.modeLabel || '').toLowerCase().includes('latihan') ? 'practice' : 'exam');
+
+        return {
+          nama: res.name,
+          nim: res.id,
+          kelas: 'Kelas 39 / Smt 5',
+          modeKey: inferredModeKey,
+          mode: res.modeLabel,
+          skor: res.score,
+          predikat: res.predicate,
+          benar: res.correct,
+          salah: res.wrong,
+          kosong: res.empty,
+          total: res.total,
+          waktu: res.elapsedFormatted,
+          t1_pct: topicPct(1),
+          t2_pct: topicPct(2),
+          t3_pct: topicPct(3),
+          t4_pct: topicPct(4),
+          t5_pct: topicPct(5),
+          detail: res.detail || '-',
+        };
+      }
+
+      async function sendPayloadToSheet(url, payload) {
+        // Menggunakan Content-Type text/plain agar Google Apps Script tidak memicu preflight OPTIONS CORS
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow',
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: Gagal menghubungi Web App.`);
+        }
+
+        const text = await response.text();
+        let data = {};
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('Respons bukan JSON. Pastikan akses Web App diatur ke "Siapa saja (Anyone)".');
+        }
+
+        if (data.status !== 'ok') {
+          throw new Error(data.message || 'Skrip spreadsheet menolak data.');
+        }
+
+        return data;
+      }
+
+      function renderSheetSyncBanner(status, detailMsg = '') {
+        state.sheetSyncState = status;
+        const banner = $('sheet-sync-banner');
+        if (!banner) return;
+
+        if (status === 'sending') {
+          banner.className =
+            'flex flex-col gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/80 p-3.5 text-xs text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200 sm:flex-row sm:items-center sm:justify-between no-print';
+          banner.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-blue-600 border-t-transparent dark:border-blue-400"></span>
+              <span class="font-semibold">Mengirim nilai ke Google Spreadsheet guru...</span>
+            </div>
+          `;
+          return;
+        }
+
+        if (status === 'sent') {
+          banner.className =
+            'flex flex-col gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200 sm:flex-row sm:items-center sm:justify-between no-print';
+          banner.innerHTML = `
+            <div class="flex items-center gap-2">
+              <svg class="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14" /><path d="M22 4L12 14.01l-3-3" />
+              </svg>
+              <span><strong>Terkirim!</strong> Nilai Anda sudah tercatat otomatis di Google Spreadsheet guru.${detailMsg ? ` (${escapeHtml(detailMsg)})` : ''}</span>
+            </div>
+            <button id="btn-banner-config" type="button" class="w-fit rounded-lg px-2.5 py-1 text-[11px] font-semibold text-emerald-800 underline hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-500/20">
+              Info Koneksi
+            </button>
+          `;
+        } else if (status === 'error') {
+          banner.className =
+            'flex flex-col gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200 sm:flex-row sm:items-center sm:justify-between no-print';
+          banner.innerHTML = `
+            <div class="space-y-0.5">
+              <p class="font-bold">Gagal mengirim nilai ke Google Spreadsheet.</p>
+              <p class="text-[11px] opacity-90">${escapeHtml(detailMsg || 'Periksa koneksi internet atau akses Web App Apps Script.')}</p>
+            </div>
+            <div class="flex shrink-0 flex-wrap gap-2">
+              <button id="btn-banner-retry" type="button" class="rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-rose-700 active:scale-95">
+                Kirim Ulang
+              </button>
+              <button id="btn-banner-config" type="button" class="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-50 dark:border-rose-500/40 dark:bg-slate-900 dark:text-rose-300">
+                Pengaturan
+              </button>
+            </div>
+          `;
+        } else if (status === 'idle') {
+          banner.className =
+            'flex flex-col gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200 sm:flex-row sm:items-center sm:justify-between no-print';
+          banner.innerHTML = `
+            <span>Spreadsheet sudah terhubung dan siap menerima nilai hasil ini.</span>
+            <button id="btn-banner-retry" type="button" class="w-fit rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-emerald-700 active:scale-95">
+              Kirim Nilai Sekarang
+            </button>
+          `;
+        } else {
+          banner.className =
+            'flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between no-print';
+          banner.innerHTML = `
+            <span>Belum terhubung ke Google Spreadsheet (nilai tersimpan lokal atau unduh CSV).</span>
+            <button id="btn-banner-config" type="button" class="w-fit rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200">
+              Hubungkan Spreadsheet
+            </button>
+          `;
+        }
+
+        const retryBtn = $('btn-banner-retry');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', submitCurrentResultToSheet);
+        }
+        const cfgBtn = $('btn-banner-config');
+        if (cfgBtn) {
+          cfgBtn.addEventListener('click', openSheetModal);
+        }
+      }
+
+      async function submitCurrentResultToSheet() {
+        const res = state.lastResult;
+        const url = getSheetWebhookUrl();
+        if (!res) return;
+        if (!url) {
+          renderSheetSyncBanner('unconfigured');
+          return;
+        }
+        if (state.sheetSyncState === 'sending' || res.sentToSheet) return;
+
+        renderSheetSyncBanner('sending');
+        try {
+          const payload = buildSheetPayload(res);
+          const resp = await sendPayloadToSheet(url, payload);
+          res.sentToSheet = true;
+          const targetTab = (resp && resp.sheet) || res.targetSheet || 'Rekap Nilai';
+          const timeStamp = new Date().toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          renderSheetSyncBanner('sent', `Tab: ${targetTab} • ${timeStamp}`);
+          showToast(`Nilai berhasil terkirim ke tab "${targetTab}"!`);
+        } catch (err) {
+          const errMsg =
+            err && err.name === 'TypeError'
+              ? 'Tidak dapat terhubung (cek internet atau pastikan Web App diakses "Siapa saja / Anyone").'
+              : (err && err.message) || 'Terjadi kesalahan saat mengirim data.';
+          renderSheetSyncBanner('error', errMsg);
+        }
+      }
+
+      function openSheetModal() {
+        updateSheetStatusIndicators();
+        const info = getSheetUrlInfo();
+        $('sheet-url-input').value = info.url;
+        $('sheet-url-error').classList.add('hidden');
+        const modal = $('sheet-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeSheetModal() {
+        const modal = $('sheet-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function copyAppsScriptCode() {
+        try {
+          const tempArea = document.createElement('textarea');
+          tempArea.value = APPS_SCRIPT_TEMPLATE;
+          tempArea.setAttribute('readonly', '');
+          tempArea.style.position = 'fixed';
+          tempArea.style.left = '-9999px';
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(tempArea);
+          if (copied) {
+            showToast('Kode Google Apps Script berhasil disalin!');
+          } else {
+            showToast('Gagal menyalin otomatis. Silakan blok kode dan tekan Ctrl+C.');
+          }
+        } catch (err) {
+          showToast('Penyalinan tidak didukung pada peramban ini.');
+        }
+      }
+
+      // =========================================================================
       // 12. PENGIKATAN EVENT
       // =========================================================================
       function bindEvents() {
@@ -2753,10 +3316,114 @@
           switchView('welcome');
         });
 
+        // Pengaturan Integrasi Google Spreadsheet
+        $('btn-open-sheet-modal').addEventListener('click', openSheetModal);
+        $('sheet-modal-close').addEventListener('click', closeSheetModal);
+        $('sheet-modal').addEventListener('click', (e) => {
+          if (e.target === $('sheet-modal')) closeSheetModal();
+        });
+        $('btn-copy-apps-script').addEventListener('click', copyAppsScriptCode);
+
+        $('btn-save-sheet-url').addEventListener('click', () => {
+          const rawUrl = $('sheet-url-input').value.trim();
+          const errEl = $('sheet-url-error');
+          if (!isValidAppsScriptUrl(rawUrl)) {
+            errEl.textContent =
+              'URL tidak valid. Pastikan berawal https://script.google.com/macros/s/ dan berakhiran /exec';
+            errEl.classList.remove('hidden');
+            $('sheet-url-input').focus();
+            return;
+          }
+          errEl.classList.add('hidden');
+          try {
+            localStorage.setItem(STORAGE_SHEET_URL_KEY, rawUrl);
+          } catch (err) {
+            // Abaikan bila localStorage dibatasi
+          }
+          updateSheetStatusIndicators();
+          if (state.lastResult && !state.lastResult.sentToSheet) {
+            renderSheetSyncBanner('idle');
+          }
+          showToast('URL Google Spreadsheet berhasil disimpan!');
+        });
+
+        $('btn-test-sheet-url').addEventListener('click', async () => {
+          const rawUrl = $('sheet-url-input').value.trim() || getSheetWebhookUrl();
+          const errEl = $('sheet-url-error');
+          const testBtn = $('btn-test-sheet-url');
+          if (!isValidAppsScriptUrl(rawUrl)) {
+            errEl.textContent =
+              'Masukkan URL Web App Apps Script yang valid sebelum menguji pengiriman.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          testBtn.disabled = true;
+          testBtn.textContent = 'Mengirim...';
+          try {
+            const resp = await sendPayloadToSheet(rawUrl, {
+              nama: 'TES KONEKSI GURU',
+              nim: '000000',
+              kelas: 'Kelas 39 / Smt 5',
+              modeKey: 'test',
+              mode: 'Tes Koneksi',
+              skor: 100,
+              predikat: 'Sangat Baik (Tes)',
+              benar: 30,
+              salah: 0,
+              kosong: 0,
+              total: 30,
+              waktu: '00:01',
+              t1_pct: 100,
+              t2_pct: 100,
+              t3_pct: 100,
+              t4_pct: 100,
+              t5_pct: 100,
+              detail: 'TES-OK',
+            });
+            const targetTab = (resp && resp.sheet) || 'Tes Koneksi';
+            showToast(`Berhasil! Tes masuk ke tab "${targetTab}". Tab Latihan & Ujian siap digunakan.`);
+          } catch (err) {
+            errEl.textContent =
+              err && err.name === 'TypeError'
+                ? 'Koneksi gagal. Pastikan deployment berstatus "Siapa saja (Anyone)" dan internet aktif.'
+                : `Tes gagal: ${(err && err.message) || 'Periksa kembali URL Web App.'}`;
+            errEl.classList.remove('hidden');
+          } finally {
+            testBtn.disabled = false;
+            testBtn.textContent = 'Tes Kirim Data';
+          }
+        });
+
+        $('btn-clear-sheet-url').addEventListener('click', () => {
+          try {
+            localStorage.removeItem(STORAGE_SHEET_URL_KEY);
+          } catch (err) {
+            // Abaikan
+          }
+          const fallbackInfo = getSheetUrlInfo();
+          $('sheet-url-input').value = fallbackInfo.url;
+          $('sheet-url-error').classList.add('hidden');
+          updateSheetStatusIndicators();
+          if (state.lastResult && !state.lastResult.sentToSheet) {
+            renderSheetSyncBanner(fallbackInfo.url ? 'idle' : 'unconfigured');
+          }
+          showToast(
+            fallbackInfo.url
+              ? 'Pengaturan lokal dihapus (kembali ke URL bawaan).'
+              : 'Koneksi Google Spreadsheet telah diputus.'
+          );
+        });
+
         // Shortcut Keyboard selama di layar Ujian
         document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !$('sheet-modal').classList.contains('hidden')) {
+            closeSheetModal();
+            return;
+          }
           if ($('view-exam').classList.contains('hidden')) return;
           if (!$('confirm-modal').classList.contains('hidden')) return;
+          if (!$('sheet-modal').classList.contains('hidden')) return;
           const tag = (e.target && e.target.tagName) || '';
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -2793,6 +3460,9 @@
         initTheme();
         renderBlueprint();
         renderHistory();
+        const codeEl = $('apps-script-code');
+        if (codeEl) codeEl.textContent = APPS_SCRIPT_TEMPLATE;
+        updateSheetStatusIndicators();
         bindEvents();
       });
     })();
