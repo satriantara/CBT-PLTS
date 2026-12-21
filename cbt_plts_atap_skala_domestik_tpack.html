@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT PLTS Atap Skala Domestik — Berbasis TPACK</title>
+
+  <!-- Font Google Inter untuk tipografi modern dan keterbacaan optimal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Konfigurasi Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            solar: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Penyesuaian cetak/PDF minimal agar hasil rekap skor rapi saat dicetak -->
+  <style>
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+
+  <!-- ===================== HEADER GLOBAL ===================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 no-print">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <!-- Brand / Identitas Aplikasi -->
+      <div class="flex min-w-0 items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/20">
+          <!-- Ikon SVG Surya + Panel -->
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="7" r="3" />
+            <path d="M12 2v1M12 11v1M4.93 4.93l.7.7M18.36 4.93l-.7.7M3 8h1M20 8h1" />
+            <path d="M4 20l2.5-6h11L20 20H4z" />
+            <path d="M9.5 14L8.5 20M14.5 14l1 6M5.4 17h13.2" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
+            CBT Energi Baru Terbarukan
+          </h1>
+          <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+            PLTS Atap Skala Domestik &bull; Berbasis TPACK
+          </p>
+        </div>
+      </div>
+
+      <!-- Kontrol Kanan: Timer (hanya saat ujian) + Dark Mode -->
+      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <!-- Timer Pill -->
+        <div id="header-timer-wrap" class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm">
+          <svg class="h-4 w-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span id="timer-display">45:00</span>
+        </div>
+
+        <!-- Tombol Toggle Drawer Navigasi Soal (Mobile saat ujian) -->
+        <button
+          id="mobile-nav-toggle"
+          type="button"
+          class="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 lg:hidden"
+          aria-label="Buka navigasi nomor soal"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span id="mobile-progress-pill">0/30</span>
+        </button>
+
+        <!-- Toggle Tema Gelap/Terang -->
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-400 dark:hover:bg-slate-700"
+          title="Ubah Tema Terang / Gelap"
+          aria-label="Ubah Tema Terang atau Gelap"
+        >
+          <svg id="icon-moon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <svg id="icon-sun" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== WADAH UTAMA ===================== -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- ==================== 1. LAYAR BERANDA / LOGIN ==================== -->
+    <section id="view-welcome" class="space-y-6">
+      <!-- Kartu Hero -->
+      <div class="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 lg:p-10">
+        <!-- Aksen latar lembut -->
+        <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-400/15 blur-3xl dark:bg-amber-500/10"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-12 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl dark:bg-blue-500/10"></div>
+
+        <div class="relative grid gap-8 lg:grid-cols-12 lg:items-center">
+          <!-- Kolom Kiri: Info Dokumen TPACK -->
+          <div class="space-y-5 lg:col-span-7">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9.5 8.5 3 9.5l5 4.5-1.5 6.5L12 17l5.5 3.5L16 14l5-4.5-6.5-1z"/></svg>
+                Evaluasi Berbasis TPACK
+              </span>
+              <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                30 Soal Pilihan Ganda (A–E)
+              </span>
+              <span class="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
+                KKM: 75
+              </span>
+            </div>
+
+            <h2 class="text-2xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              Pembangkit Listrik Tenaga Surya (PLTS) Atap Skala Domestik
+            </h2>
+
+            <p class="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+              Ujian CBT interaktif ini dirancang dari pemetaan TPACK mata kuliah Energi Baru Terbarukan. Menguji pemahaman
+              <strong class="font-semibold text-slate-800 dark:text-slate-100">Konsep, Fakta, Prinsip, dan Prosedur</strong>
+              beserta integrasi media digital (Canva, Video Animasi, NREL PVWatts Calculator, Web Kalkulator Surya &amp; Google Sheets).
+            </p>
+
+            <!-- Grid Metadata Pemetaan TPACK -->
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Mata Pelajaran</p>
+                <p class="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm">Energi Baru Terbarukan</p>
+              </div>
+              <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Kelas / Semester</p>
+                <p class="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm">Kelas 39 / Smt 5</p>
+              </div>
+              <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Alokasi Waktu</p>
+                <p class="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm">45 Menit</p>
+              </div>
+              <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Penyusun TPACK</p>
+                <p class="mt-0.5 truncate text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm" title="I Kadek Satriantara (2415061003)">I Kadek Satriantara</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Form Identitas & Konfigurasi Mode CBT -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-700/70 dark:bg-slate-800/60 lg:col-span-5 sm:p-6">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Persiapan Peserta CBT</h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Isi identitas Anda dan pilih mode pengerjaan yang diinginkan.</p>
+
+            <form id="start-form" class="mt-4 space-y-4" novalidate>
+              <div>
+                <label for="student-name" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Nama Lengkap <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="student-name"
+                  type="text"
+                  placeholder="Contoh: I Kadek Satriantara"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="student-id" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  NIM / Nomor Absen
+                </label>
+                <input
+                  id="student-id"
+                  type="text"
+                  placeholder="Contoh: 2415061003"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                />
+              </div>
+
+              <!-- Pesan Error Validasi Inline -->
+              <p id="form-error" class="hidden rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"></p>
+
+              <!-- Pilihan Mode CBT -->
+              <div>
+                <span class="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300">Pilih Mode Pengerjaan</span>
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <label class="relative flex cursor-pointer items-start gap-2.5 rounded-xl border border-blue-500 bg-blue-50/70 p-3 transition dark:border-blue-400 dark:bg-blue-500/15" id="label-mode-practice">
+                    <input type="radio" name="exam-mode" value="practice" class="mt-0.5 accent-blue-600" checked />
+                    <div>
+                      <span class="block text-xs font-bold text-slate-900 dark:text-white">Mode Latihan</span>
+                      <span class="block text-[11px] leading-snug text-slate-600 dark:text-slate-300">Feedback langsung tiap soal</span>
+                    </div>
+                  </label>
+                  <label class="relative flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3 transition dark:border-slate-700 dark:bg-slate-900/80" id="label-mode-exam">
+                    <input type="radio" name="exam-mode" value="exam" class="mt-0.5 accent-blue-600" />
+                    <div>
+                      <span class="block text-xs font-bold text-slate-900 dark:text-white">Mode Ujian CBT</span>
+                      <span class="block text-[11px] leading-snug text-slate-600 dark:text-slate-300">Feedback di rekap akhir</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98]"
+              >
+                <span>Mulai Ujian CBT</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kisi-Kisi 5 Topik TPACK -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white sm:text-lg">Kisi-Kisi Distribusi 30 Soal</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Setiap materi pada pemetaan TPACK diwakili secara seimbang (6 soal per topik).</p>
+          </div>
+          <span class="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+            5 Topik &times; 6 Soal = 30 Soal
+          </span>
+        </div>
+
+        <div id="blueprint-grid" class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <!-- Diisi otomatis via JavaScript -->
+        </div>
+      </div>
+
+      <!-- Riwayat Percobaan (jika ada di localStorage) -->
+      <div id="history-card" class="hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Riwayat Skor Terakhir</h3>
+          <button id="clear-history-btn" type="button" class="text-xs font-semibold text-rose-600 hover:underline dark:text-rose-400">
+            Hapus Riwayat
+          </button>
+        </div>
+        <div id="history-list" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LAYAR UJIAN CBT ==================== -->
+    <section id="view-exam" class="hidden">
+      <!-- Bar Identitas Peserta & Progres -->
+      <div class="mb-4 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:px-5">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
+          <span class="font-semibold text-slate-900 dark:text-white" id="exam-student-label">Peserta</span>
+          <span id="exam-mode-badge" class="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">Mode Latihan</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <span>Terjawab:</span>
+            <strong id="exam-answered-count" class="font-bold text-slate-900 dark:text-white">0 / 30</strong>
+          </div>
+          <div class="h-2 w-24 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700 sm:w-32">
+            <div id="exam-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300"></div>
+          </div>
+          <button
+            id="btn-finish-top"
+            type="button"
+            class="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+          >
+            Selesai
+          </button>
+        </div>
+      </div>
+
+      <!-- Layout Dua Kolom CBT: Soal (Kiri) + Navigasi 1–30 (Kanan) -->
+      <div class="grid gap-5 lg:grid-cols-12 lg:items-start">
+        <!-- Area Kartu Soal -->
+        <div class="lg:col-span-8 xl:col-span-9">
+          <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
+            <!-- Header Soal & Badges TPACK -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex h-9 items-center justify-center rounded-xl bg-slate-900 px-3.5 text-sm font-extrabold text-white dark:bg-blue-600">
+                  Soal <span id="q-number" class="ml-1">1</span>
+                </span>
+                <span id="q-topic-badge" class="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                  Topik 1
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="q-knowledge-badge" class="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">Konsep</span>
+                <span id="q-tpack-badge" class="rounded-lg bg-indigo-100 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">CK</span>
+                <span id="q-tech-badge" class="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Canva</span>
+              </div>
+            </div>
+
+            <!-- Teks Pertanyaan -->
+            <div class="mt-5 space-y-4">
+              <p id="q-stem" class="text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100 sm:text-lg">
+                <!-- Pertanyaan dimuat dinamis -->
+              </p>
+
+              <!-- Media Visual Pendukung (SVG Diagram / Grafik / Tabel Sheets) -->
+              <div id="q-visual-container" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-950/60 sm:p-4">
+                <!-- Disuntikkan dinamis -->
+              </div>
+            </div>
+
+            <!-- Pilihan Jawaban A–E -->
+            <div id="q-options" class="mt-6 space-y-2.5" role="radiogroup" aria-label="Pilihan Jawaban">
+              <!-- Opsi dimuat dinamis -->
+            </div>
+
+            <!-- Tombol Cek Jawaban (Khusus Mode Latihan) -->
+            <div id="practice-check-wrap" class="mt-5 hidden">
+              <button
+                id="btn-check-answer"
+                type="button"
+                class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+                Cek Jawaban &amp; Lihat Feedback
+              </button>
+              <span class="ml-3 text-xs text-slate-500 dark:text-slate-400">atau pilih jawaban terlebih dahulu</span>
+            </div>
+
+            <!-- Kotak Feedback Langsung (Khusus Mode Latihan setelah dicek) -->
+            <div id="q-feedback-box" class="mt-6 hidden rounded-2xl border p-4 sm:p-5">
+              <!-- Feedback dirender dinamis -->
+            </div>
+
+            <!-- Footer Navigasi Tombol Soal -->
+            <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <button
+                id="btn-prev"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6" /></svg>
+                Sebelumnya
+              </button>
+
+              <button
+                id="btn-flag"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100 active:scale-95 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                  <path d="M4 22v-7" />
+                </svg>
+                <span id="flag-btn-label">Ragu-ragu</span>
+              </button>
+
+              <button
+                id="btn-next"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-95"
+              >
+                <span id="next-btn-label">Selanjutnya</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6" /></svg>
+              </button>
+            </div>
+          </article>
+
+          <p class="mt-3 hidden text-center text-xs text-slate-400 sm:block">
+            Tips keyboard: Tekan <kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">A</kbd>–<kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">E</kbd> untuk memilih jawaban, panah <kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">&larr;</kbd> <kbd class="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-slate-700 dark:bg-slate-800">&rarr;</kbd> untuk berpindah soal.
+          </p>
+        </div>
+
+        <!-- Sidebar Navigasi Nomor Soal (Desktop Sticky, Mobile Overlay Drawer) -->
+        <aside id="nav-sidebar-backdrop" class="hidden lg:col-span-4 lg:block xl:col-span-3">
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Navigasi Nomor Soal</h3>
+              <button id="mobile-nav-close" type="button" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden" aria-label="Tutup panel">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
+              </button>
+            </div>
+
+            <!-- Grid 30 Nomor -->
+            <div id="question-nav-grid" class="mt-4 grid grid-cols-5 gap-2">
+              <!-- Nomor 1–30 dirender via JS -->
+            </div>
+
+            <!-- Legenda Status -->
+            <div class="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 text-[11px] text-slate-600 dark:border-slate-800 dark:text-slate-400">
+              <div class="flex items-center gap-1.5">
+                <span class="h-3 w-3 rounded bg-slate-200 dark:bg-slate-700"></span> Belum diisi
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="h-3 w-3 rounded bg-blue-600"></span> Dijawab
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="h-3 w-3 rounded bg-amber-400"></span> Ragu-ragu
+              </div>
+              <div class="flex items-center gap-1.5" id="legend-correct-row">
+                <span class="h-3 w-3 rounded bg-emerald-500"></span> Benar (Latihan)
+              </div>
+              <div class="flex items-center gap-1.5" id="legend-wrong-row">
+                <span class="h-3 w-3 rounded bg-rose-500"></span> Salah (Latihan)
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="h-3 w-3 rounded border-2 border-slate-900 dark:border-white"></span> Soal aktif
+              </div>
+            </div>
+
+            <!-- Ringkasan Cepat -->
+            <div class="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
+              <div>
+                <p id="side-stat-answered" class="text-base font-extrabold text-blue-600 dark:text-blue-400">0</p>
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Dijawab</p>
+              </div>
+              <div>
+                <p id="side-stat-flagged" class="text-base font-extrabold text-amber-500">0</p>
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Ragu</p>
+              </div>
+              <div>
+                <p id="side-stat-empty" class="text-base font-extrabold text-slate-500 dark:text-slate-300">30</p>
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Kosong</p>
+              </div>
+            </div>
+
+            <button
+              id="btn-finish-sidebar"
+              type="button"
+              class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:from-emerald-700 hover:to-teal-700 active:scale-[0.98]"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" /><path d="M22 4L12 14.01l-3-3" /></svg>
+              Kumpulkan &amp; Rekap Skor
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LAYAR REKAP SKOR & PEMBAHASAN ==================== -->
+    <section id="view-result" class="hidden space-y-6">
+      <!-- Kartu Skor Utama -->
+      <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 print-break-inside-avoid">
+        <div class="grid gap-6 md:grid-cols-12 md:items-center">
+          <!-- Gauge Skor SVG -->
+          <div class="flex flex-col items-center justify-center md:col-span-4">
+            <div class="relative h-44 w-44">
+              <svg class="h-full w-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" stroke-width="10" fill="none" class="stroke-slate-100 dark:stroke-slate-800" />
+                <circle
+                  id="score-ring-circle"
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  stroke-width="10"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-dasharray="326.73"
+                  stroke-dashoffset="326.73"
+                  class="stroke-emerald-500 transition-all duration-1000 ease-out"
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Skor Akhir</span>
+                <span id="result-score" class="text-4xl font-extrabold tabular-nums text-slate-900 dark:text-white">0</span>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">dari 100</span>
+              </div>
+            </div>
+            <span id="result-predicate" class="mt-2 inline-flex items-center rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+              Predikat
+            </span>
+          </div>
+
+          <!-- Rincian Peserta & Statistik -->
+          <div class="space-y-4 md:col-span-8">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
+                Rekap Hasil Evaluasi CBT — PLTS Atap
+              </h2>
+              <p id="result-meta" class="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+                <!-- Nama, NIM, tanggal, durasi -->
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3.5 dark:border-emerald-500/20 dark:bg-emerald-500/10">
+                <p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Benar</p>
+                <p id="res-correct" class="mt-0.5 text-2xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">0</p>
+              </div>
+              <div class="rounded-2xl border border-rose-100 bg-rose-50/70 p-3.5 dark:border-rose-500/20 dark:bg-rose-500/10">
+                <p class="text-[11px] font-semibold text-rose-700 dark:text-rose-300">Salah</p>
+                <p id="res-wrong" class="mt-0.5 text-2xl font-extrabold tabular-nums text-rose-700 dark:text-rose-300">0</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+                <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Kosong</p>
+                <p id="res-empty" class="mt-0.5 text-2xl font-extrabold tabular-nums text-slate-700 dark:text-slate-200">0</p>
+              </div>
+              <div class="rounded-2xl border border-blue-100 bg-blue-50/70 p-3.5 dark:border-blue-500/20 dark:bg-blue-500/10">
+                <p class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">Waktu Pakai</p>
+                <p id="res-time" class="mt-0.5 text-xl font-extrabold tabular-nums text-blue-700 dark:text-blue-300">00:00</p>
+              </div>
+            </div>
+
+            <!-- Pesan Umpan Balik Umum -->
+            <div id="res-overall-feedback" class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300 sm:text-sm"></div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex flex-wrap gap-2.5 pt-1 no-print">
+              <button
+                id="btn-copy-summary"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-700 sm:text-sm"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
+                Salin Ringkasan Skor
+              </button>
+              <button
+                id="btn-download-csv"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><path d="M7 10l5 5 5-5M12 15V3" /></svg>
+                Unduh CSV
+              </button>
+              <button
+                id="btn-print-report"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7" /><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>
+                Cetak / PDF
+              </button>
+              <button
+                id="btn-retry-exam"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 active:scale-95 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300 sm:text-sm"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+                Ulangi CBT
+              </button>
+              <button
+                id="btn-back-home"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 sm:text-sm"
+              >
+                Beranda
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analisis Per Topik, Tipe Pengetahuan & Dimensi TPACK -->
+      <div class="grid gap-5 lg:grid-cols-12 print-break-inside-avoid">
+        <!-- Breakdown 5 Topik Materi -->
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Analisis Capaian per Topik Materi</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Rekomendasi tindak lanjut diselaraskan dengan media &amp; pedagogi TPACK.</p>
+          <div id="topic-breakdown-list" class="mt-5 space-y-4">
+            <!-- Dirender dinamis -->
+          </div>
+        </div>
+
+        <!-- Breakdown Tipe Pengetahuan & Dimensi TPACK -->
+        <div class="space-y-5 lg:col-span-5">
+          <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Capaian per Tipe Pengetahuan</h3>
+            <div id="knowledge-breakdown-list" class="mt-4 space-y-3"></div>
+          </div>
+          <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Capaian per Dimensi TPACK</h3>
+            <div id="tpack-breakdown-list" class="mt-4 space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pembahasan & Feedback Lengkap 30 Soal -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800 sm:flex-row sm:items-center">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white sm:text-lg">Pembahasan &amp; Feedback Lengkap</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tinjau kembali jawaban Anda, kunci jawaban benar, dan alasan ilmiahnya.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <div id="review-filter-tabs" class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-800">
+              <button data-filter="all" type="button" class="rounded-lg bg-white px-3 py-1.5 text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white">Semua</button>
+              <button data-filter="correct" type="button" class="rounded-lg px-3 py-1.5 text-slate-600 dark:text-slate-300">Benar</button>
+              <button data-filter="wrong" type="button" class="rounded-lg px-3 py-1.5 text-slate-600 dark:text-slate-300">Salah</button>
+              <button data-filter="empty" type="button" class="rounded-lg px-3 py-1.5 text-slate-600 dark:text-slate-300">Kosong</button>
+            </div>
+            <select
+              id="review-topic-filter"
+              aria-label="Filter berdasarkan topik"
+              class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="all">Semua Topik</option>
+              <option value="1">Topik 1: Definisi</option>
+              <option value="2">Topik 2: Komponen</option>
+              <option value="3">Topik 3: Fotovoltaik</option>
+              <option value="4">Topik 4: Faktor Kinerja</option>
+              <option value="5">Topik 5: Perhitungan</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="review-list" class="mt-5 space-y-4">
+          <!-- Daftar 30 kartu pembahasan dirender dinamis -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== MODAL KONFIRMASI SUBMIT ===================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm no-print" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+      <div class="flex items-start gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 9v4M12 17h.01" />
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Kumpulkan Jawaban CBT?</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            Setelah dikumpulkan, waktu akan dihentikan dan sistem akan menampilkan rekap skor beserta pembahasan lengkap seluruh 30 soal.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 text-center dark:bg-slate-800/70">
+        <div>
+          <p id="modal-answered" class="text-lg font-extrabold text-blue-600 dark:text-blue-400">0</p>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Dijawab</p>
+        </div>
+        <div>
+          <p id="modal-flagged" class="text-lg font-extrabold text-amber-500">0</p>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Ragu-ragu</p>
+        </div>
+        <div>
+          <p id="modal-empty" class="text-lg font-extrabold text-rose-500">0</p>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Kosong</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button
+          id="modal-cancel-btn"
+          type="button"
+          class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+        >
+          Kembali Mengerjakan
+        </button>
+        <button
+          id="modal-confirm-btn"
+          type="button"
+          class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-95"
+        >
+          Ya, Kumpulkan &amp; Skor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL ALERT/TOAST NON-BLOCKING ===================== -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 px-4 no-print">
+    <div id="toast-msg" class="hidden rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xl dark:bg-white dark:text-slate-900 sm:text-sm"></div>
+  </div>
+
+  <!-- ===================== FOOTER RINGKAS ===================== -->
+  <footer class="mx-auto max-w-7xl px-4 pb-8 pt-4 text-center text-[11px] text-slate-400 dark:text-slate-500 no-print">
+    CBT Interaktif PLTS Atap Skala Domestik &bull; Disusun mengacu pada Pemetaan TPACK &mdash; I Kadek Satriantara (2415061003) &bull; Kelas 39, Semester 5
+  </footer>
+
+  <!-- ===================== LOGIKA APLIKASI JAVASCRIPT ===================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. METADATA TOPIK SESUAI PEMETAAN TPACK
+      // =========================================================================
+      const TOPICS = {
+        1: {
+          id: 1,
+          short: 'Definisi & Konsep',
+          title: 'Definisi & Pengertian PLTS',
+          knowledgeType: 'Konsep',
+          tech: 'Canva',
+          pedagogy: 'Ceramah, Diskusi',
+          recommendation:
+            'Tinjau ulang slide infografis Canva mengenai kategori sistem energi (On-Grid, Off-Grid, Hybrid) serta perbedaan energi terbarukan vs konvensional melalui diskusi kelas.',
+        },
+        2: {
+          id: 2,
+          short: 'Komponen Utama',
+          title: 'Komponen Utama Sistem PLTS',
+          knowledgeType: 'Fakta',
+          tech: 'YouTube / Video Animasi',
+          pedagogy: 'Ceramah, Demonstrasi visual',
+          recommendation:
+            'Pelajari kembali video animasi pengenalan Panel Surya, SCC, Inverter, dan Baterai beserta bentuk fisik dan simbol diagram bloknya secara visual.',
+        },
+        3: {
+          id: 3,
+          short: 'Efek Fotovoltaik',
+          title: 'Prinsip Kerja & Efek Fotovoltaik',
+          knowledgeType: 'Prinsip',
+          tech: 'YouTube / Video Animasi',
+          pedagogy: 'Diskusi kelompok, Tanya jawab',
+          recommendation:
+            'Tonton ulang video animasi efek fotovoltaik dan diskusikan dalam kelompok mekanisme eksitasi elektron-hole pada p-n junction silikon.',
+        },
+        4: {
+          id: 4,
+          short: 'Faktor Kinerja',
+          title: 'Faktor Pengaruh Kinerja PLTS',
+          knowledgeType: 'Prinsip',
+          tech: 'NREL PVWatts Calculator',
+          pedagogy: 'Eksplorasi mandiri, Diskusi',
+          recommendation:
+            'Lakukan eksplorasi mandiri ulang dengan NREL PVWatts Calculator untuk membandingkan dampak perubahan intensitas radiasi matahari dan suhu modul terhadap output kWh.',
+        },
+        5: {
+          id: 5,
+          short: 'Perhitungan PLTS',
+          title: 'Langkah Perhitungan Kebutuhan PLTS',
+          knowledgeType: 'Prosedur',
+          tech: 'Web kalkulator surya, Google Sheets',
+          pedagogy: 'Ceramah, Latihan / Praktik digital',
+          recommendation:
+            'Latih kembali tahapan audit beban harian (Wh), sizing array surya (Wp), dan kapasitas baterai (Ah) menggunakan spreadsheet Google Sheets serta validasi lewat Web Kalkulator Surya.',
+        },
+      };
+
+      // =========================================================================
+      // 2. ASET VISUAL INLINE SVG & TABEL HTML UNTUK SOAL TERTENTU
+      // =========================================================================
+      const VISUALS = {
+        // Diagram blok sistem PLTS Off-Grid untuk Soal 9
+        blockDiagram: `
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 760 150" class="mx-auto h-auto w-full min-w-[560px] max-w-3xl" role="img" aria-label="Diagram blok PLTS Off-Grid dengan satu blok misteri X">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+              </defs>
+              <!-- Panel Surya -->
+              <rect x="14" y="34" width="118" height="72" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+              <text x="73" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Panel Surya</text>
+              <text x="73" y="84" text-anchor="middle" font-size="11" fill="#3b82f6">(PV Array)</text>
+
+              <!-- Panah 1 -->
+              <line x1="132" y1="70" x2="174" y2="70" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)" />
+              <text x="153" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">DC</text>
+
+              <!-- Blok Misteri X -->
+              <rect x="178" y="30" width="114" height="80" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4" />
+              <text x="235" y="68" text-anchor="middle" font-size="18" font-weight="800" fill="#b45309">[ X ]</text>
+              <text x="235" y="88" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">Perangkat ?</text>
+
+              <!-- Panah 2 -->
+              <line x1="292" y1="70" x2="334" y2="70" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)" />
+              <text x="313" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">DC</text>
+
+              <!-- Baterai -->
+              <rect x="338" y="34" width="108" height="72" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+              <text x="392" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Baterai</text>
+              <text x="392" y="84" text-anchor="middle" font-size="11" fill="#15803d">(Penyimpan DC)</text>
+
+              <!-- Panah 3 -->
+              <line x1="446" y1="70" x2="488" y2="70" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)" />
+              <text x="467" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">DC</text>
+
+              <!-- Inverter -->
+              <rect x="492" y="34" width="108" height="72" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+              <text x="546" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">Inverter</text>
+              <text x="546" y="84" text-anchor="middle" font-size="11" fill="#6d28d9">(DC &rarr; AC)</text>
+
+              <!-- Panah 4 -->
+              <line x1="600" y1="70" x2="642" y2="70" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)" />
+              <text x="621" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">AC</text>
+
+              <!-- Beban Rumah -->
+              <rect x="646" y="34" width="100" height="72" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
+              <text x="696" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Beban</text>
+              <text x="696" y="84" text-anchor="middle" font-size="11" fill="#334155">220V AC</text>
+
+              <text x="380" y="136" text-anchor="middle" font-size="11" fill="#64748b">Diagram blok sistem PLTS Atap Skala Domestik (Off-Grid)</text>
+            </svg>
+          </div>
+        `,
+
+        // Simbol Kelistrikan Inverter DC/AC untuk Soal 10
+        inverterSymbol: `
+          <div class="flex flex-col items-center justify-center py-2">
+            <svg viewBox="0 0 280 140" class="h-auto w-full max-w-[260px]" role="img" aria-label="Simbol diagram blok perangkat konversi daya">
+              <!-- Input line -->
+              <line x1="16" y1="70" x2="80" y2="70" stroke="#334155" stroke-width="3" />
+              <text x="48" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Input</text>
+              <!-- Kotak simbol utama -->
+              <rect x="80" y="20" width="120" height="100" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
+              <!-- Garis diagonal -->
+              <line x1="80" y1="120" x2="200" y2="20" stroke="#0f172a" stroke-width="2.5" />
+              <!-- Simbol DC (atas kiri) -->
+              <line x1="100" y1="44" x2="132" y2="44" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+              <line x1="100" y1="53" x2="108" y2="53" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+              <line x1="112" y1="53" x2="120" y2="53" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+              <line x1="124" y1="53" x2="132" y2="53" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+              <!-- Simbol AC (bawah kanan) -->
+              <path d="M 148 92 Q 156 76 164 92 T 180 92" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+              <!-- Output line -->
+              <line x1="200" y1="70" x2="264" y2="70" stroke="#334155" stroke-width="3" />
+              <text x="232" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Output</text>
+            </svg>
+            <span class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Simbol Diagram Blok Perangkat A (Arah sinyal: kiri ke kanan)</span>
+          </div>
+        `,
+
+        // Kurva I-V terhadap Iradiasi untuk Soal 19
+        curveIV: `
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 540 240" class="mx-auto h-auto w-full min-w-[380px] max-w-xl" role="img" aria-label="Grafik kurva I-V panel surya terhadap variasi iradiasi matahari">
+              <!-- Latar grid -->
+              <rect x="65" y="20" width="440" height="170" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+              <line x1="65" y1="54" x2="505" y2="54" stroke="#f1f5f9" stroke-width="1" />
+              <line x1="65" y1="88" x2="505" y2="88" stroke="#f1f5f9" stroke-width="1" />
+              <line x1="65" y1="122" x2="505" y2="122" stroke="#f1f5f9" stroke-width="1" />
+              <line x1="65" y1="156" x2="505" y2="156" stroke="#f1f5f9" stroke-width="1" />
+
+              <!-- Sumbu -->
+              <line x1="65" y1="190" x2="505" y2="190" stroke="#0f172a" stroke-width="2" />
+              <line x1="65" y1="190" x2="65" y2="20" stroke="#0f172a" stroke-width="2" />
+
+              <!-- Kurva 1000 W/m2 -->
+              <path d="M 65 48 L 350 48 Q 440 48 475 190" fill="none" stroke="#ef4444" stroke-width="3" />
+              <text x="80" y="40" font-size="11" font-weight="700" fill="#dc2626">1000 W/m&sup2; (T = 25&deg;C)</text>
+
+              <!-- Kurva 600 W/m2 -->
+              <path d="M 65 105 L 340 105 Q 425 105 458 190" fill="none" stroke="#f59e0b" stroke-width="3" />
+              <text x="80" y="97" font-size="11" font-weight="700" fill="#d97706">600 W/m&sup2; (T = 25&deg;C)</text>
+
+              <!-- Kurva 300 W/m2 -->
+              <path d="M 65 148 L 325 148 Q 405 148 438 190" fill="none" stroke="#3b82f6" stroke-width="3" />
+              <text x="80" y="140" font-size="11" font-weight="700" fill="#2563eb">300 W/m&sup2; (T = 25&deg;C)</text>
+
+              <!-- Label Sumbu Y -->
+              <text x="55" y="52" text-anchor="end" font-size="10" fill="#475569">10 A</text>
+              <text x="55" y="109" text-anchor="end" font-size="10" fill="#475569">6 A</text>
+              <text x="55" y="152" text-anchor="end" font-size="10" fill="#475569">3 A</text>
+              <text x="55" y="193" text-anchor="end" font-size="10" fill="#475569">0</text>
+              <text x="20" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" transform="rotate(-90 20 108)">Arus I (Ampere)</text>
+
+              <!-- Label Sumbu X -->
+              <text x="65" y="207" text-anchor="middle" font-size="10" fill="#475569">0</text>
+              <text x="175" y="207" text-anchor="middle" font-size="10" fill="#475569">10</text>
+              <text x="285" y="207" text-anchor="middle" font-size="10" fill="#475569">20</text>
+              <text x="395" y="207" text-anchor="middle" font-size="10" fill="#475569">30</text>
+              <text x="475" y="207" text-anchor="middle" font-size="10" fill="#475569">38</text>
+              <text x="285" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Tegangan V (Volt)</text>
+            </svg>
+          </div>
+        `,
+
+        // Kurva P-V terhadap Suhu Modul untuk Soal 20
+        curvePV: `
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 540 240" class="mx-auto h-auto w-full min-w-[380px] max-w-xl" role="img" aria-label="Grafik kurva P-V panel surya terhadap variasi suhu sel">
+              <rect x="65" y="20" width="440" height="170" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+              <line x1="65" y1="60" x2="505" y2="60" stroke="#f1f5f9" stroke-width="1" />
+              <line x1="65" y1="100" x2="505" y2="100" stroke="#f1f5f9" stroke-width="1" />
+              <line x1="65" y1="145" x2="505" y2="145" stroke="#f1f5f9" stroke-width="1" />
+
+              <line x1="65" y1="190" x2="505" y2="190" stroke="#0f172a" stroke-width="2" />
+              <line x1="65" y1="190" x2="65" y2="20" stroke="#0f172a" stroke-width="2" />
+
+              <!-- 25 C (Tertinggi) -->
+              <path d="M 65 190 Q 250 110 385 38 Q 430 16 475 190" fill="none" stroke="#10b981" stroke-width="3" />
+              <circle cx="395" cy="40" r="4" fill="#10b981" />
+              <text x="412" y="38" font-size="11" font-weight="700" fill="#059669">25&deg;C (400 W)</text>
+
+              <!-- 45 C (Menengah) -->
+              <path d="M 65 190 Q 235 120 355 58 Q 398 38 440 190" fill="none" stroke="#f59e0b" stroke-width="3" />
+              <circle cx="364" cy="58" r="4" fill="#f59e0b" />
+              <text x="275" y="62" font-size="11" font-weight="700" fill="#d97706">45&deg;C (368 W)</text>
+
+              <!-- 65 C (Terendah) -->
+              <path d="M 65 190 Q 220 130 325 80 Q 368 62 405 190" fill="none" stroke="#ef4444" stroke-width="3" />
+              <circle cx="334" cy="80" r="4" fill="#ef4444" />
+              <text x="242" y="90" font-size="11" font-weight="700" fill="#dc2626">65&deg;C (336 W)</text>
+
+              <!-- Label Sumbu -->
+              <text x="55" y="44" text-anchor="end" font-size="10" fill="#475569">400</text>
+              <text x="55" y="103" text-anchor="end" font-size="10" fill="#475569">250</text>
+              <text x="55" y="150" text-anchor="end" font-size="10" fill="#475569">125</text>
+              <text x="55" y="193" text-anchor="end" font-size="10" fill="#475569">0</text>
+              <text x="20" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" transform="rotate(-90 20 108)">Daya P (Watt)</text>
+
+              <text x="65" y="207" text-anchor="middle" font-size="10" fill="#475569">0</text>
+              <text x="165" y="207" text-anchor="middle" font-size="10" fill="#475569">10</text>
+              <text x="265" y="207" text-anchor="middle" font-size="10" fill="#475569">20</text>
+              <text x="365" y="207" text-anchor="middle" font-size="10" fill="#475569">30</text>
+              <text x="475" y="207" text-anchor="middle" font-size="10" fill="#475569">40</text>
+              <text x="285" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Tegangan V (Volt) &mdash; Iradiasi Tetap 1000 W/m&sup2;</text>
+            </svg>
+          </div>
+        `,
+
+        // Tabel Audit Beban Rumah Tangga ala Google Sheets untuk Soal 26
+        sheetsTable: `
+          <div class="overflow-x-auto rounded-xl border border-slate-300 bg-white text-xs dark:border-slate-600 dark:bg-slate-900">
+            <div class="flex items-center gap-2 border-b border-slate-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 dark:border-slate-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+              <span class="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>
+              Google Sheets &mdash; Audit_Beban_PLTS_Rumahan
+            </div>
+            <table class="w-full min-w-[460px] border-collapse text-left">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <th class="w-8 border border-slate-200 px-2 py-1.5 text-center font-mono dark:border-slate-700"></th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 font-mono font-semibold dark:border-slate-700">A</th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-center font-mono font-semibold dark:border-slate-700">B</th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-center font-mono font-semibold dark:border-slate-700">C</th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-center font-mono font-semibold dark:border-slate-700">D</th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-right font-mono font-semibold dark:border-slate-700">E</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-700 dark:text-slate-200">
+                <tr class="bg-slate-50 font-bold dark:bg-slate-800/60">
+                  <td class="border border-slate-200 px-2 py-1.5 text-center font-mono text-slate-400 dark:border-slate-700">1</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 dark:border-slate-700">Peralatan</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center dark:border-slate-700">Jml</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center dark:border-slate-700">Daya (W)</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center dark:border-slate-700">Jam/Hari</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-right dark:border-slate-700">Energi (Wh)</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-200 px-2 py-1.5 text-center font-mono text-slate-400 dark:border-slate-700">2</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 dark:border-slate-700">Lampu LED</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">5</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">10</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">6</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-right font-semibold tabular-nums dark:border-slate-700">300</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-200 px-2 py-1.5 text-center font-mono text-slate-400 dark:border-slate-700">3</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 dark:border-slate-700">Kipas Angin</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">2</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">50</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">8</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-right font-semibold tabular-nums dark:border-slate-700">800</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-200 px-2 py-1.5 text-center font-mono text-slate-400 dark:border-slate-700">4</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 dark:border-slate-700">TV LED</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">1</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">60</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">5</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-right font-semibold tabular-nums dark:border-slate-700">300</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-200 px-2 py-1.5 text-center font-mono text-slate-400 dark:border-slate-700">5</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 dark:border-slate-700">Kulkas</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">1</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">100</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-center tabular-nums dark:border-slate-700">12</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-right font-semibold tabular-nums dark:border-slate-700">1.200</td>
+                </tr>
+                <tr class="bg-amber-50 font-bold dark:bg-amber-500/15">
+                  <td class="border border-slate-200 px-2 py-1.5 text-center font-mono text-slate-500 dark:border-slate-700">6</td>
+                  <td colspan="4" class="border border-slate-200 px-2.5 py-1.5 text-right text-slate-800 dark:border-slate-700 dark:text-slate-100">Total Energi Harian (E6)</td>
+                  <td class="border border-slate-200 px-2.5 py-1.5 text-right font-mono text-amber-700 dark:border-slate-700 dark:text-amber-300">[ ? ]</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+      };
+
+      // =========================================================================
+      // 3. BANK 30 SOAL CBT (5 Topik x 6 Soal = 30 Soal)
+      //    Seluruh jawaban benar diseimbangkan (6A, 6B, 6C, 6D, 6E).
+      // =========================================================================
+      const QUESTION_BANK = [
+        // -------------------- TOPIK 1: DEFINISI & PENGERTIAN PLTS --------------------
+        {
+          id: 1,
+          topicId: 1,
+          tpack: 'CK',
+          question:
+            'Pernyataan yang paling tepat untuk mendefinisikan Pembangkit Listrik Tenaga Surya (PLTS) atap skala domestik adalah...',
+          options: [
+            'Sistem pemanas air tenaga surya yang dipasang di atap rumah menggunakan pipa tembaga dan tangki penyimpanan termal.',
+            'Sistem pembangkit listrik berbahan modul surya fotovoltaik di atap rumah tinggal yang mengonversi radiasi matahari menjadi energi listrik.',
+            'Pembangkit listrik tenaga uap mini di halaman rumah yang memanfaatkan cermin pemfokus untuk memutar turbin.',
+            'Rangkaian baterai berkapasitas besar yang selalu diisi dari jaringan PLN tanpa memerlukan modul semikonduktor.',
+            'Perangkat penguat sinyal dan penstabil tegangan listrik PLN yang dipasang khusus pada meteran rumah pelanggan.',
+          ],
+          correct: 1,
+          feedback:
+            'PLTS atap skala domestik memanfaatkan modul surya fotovoltaik (bukan sistem termal/pemanas air) yang dipasang di atap hunian untuk mengubah cahaya matahari langsung menjadi energi listrik bagi kebutuhan rumah tangga.',
+        },
+        {
+          id: 2,
+          topicId: 1,
+          tpack: 'CK',
+          question:
+            'Perbedaan mendasar antara energi surya pada PLTS dan energi konvensional berbasis bahan bakar fosil (seperti batu bara) terletak pada...',
+          options: [
+            'Energi surya bersifat terbarukan dan bebas emisi karbon saat beroperasi, sedangkan bahan bakar fosil terbatas serta menghasilkan emisi gas rumah kaca saat dibakar.',
+            'Energi surya hanya dapat dipakai pada industri berat, sedangkan energi fosil khusus ditujukan bagi kebutuhan rumah tangga kecil.',
+            'Energi surya langsung menghasilkan arus AC bertegangan tinggi, sedangkan pembangkit fosil menghasilkan arus DC bertegangan rendah.',
+            'Bahan bakar fosil dapat diperbarui kembali dalam hitungan jam di alam, sedangkan radiasi matahari akan habis dalam beberapa tahun.',
+            'PLTS memerlukan proses pembakaran suhu tinggi untuk menggerakkan generator, sedangkan PLTU batu bara tidak membutuhkan generator.',
+          ],
+          correct: 0,
+          feedback:
+            'Ciri utama energi surya adalah ketersediaannya yang berkelanjutan (terbarukan) dan proses konversi tanpa pembakaran sehingga minim emisi CO₂ saat beroperasi, berlawanan dengan energi fosil yang tak terbarukan dan beremisi tinggi.',
+        },
+        {
+          id: 3,
+          topicId: 1,
+          tpack: 'CK',
+          question:
+            'Kategori sistem PLTS atap rumahan yang terhubung langsung dengan jaringan listrik PLN untuk mengurangi tagihan bulanan tanpa kewajiban memasang baterai penyimpanan disebut sistem...',
+          options: [
+            'PLTS Off-Grid (Stand-Alone)',
+            'PLTS Hybrid (Dual-Source)',
+            'PLTS On-Grid (Grid-Tied)',
+            'PLTS Termal Konsentrat',
+            'PLTS Mikrohidro Terpadu',
+          ],
+          correct: 2,
+          feedback:
+            'Sistem On-Grid (Grid-Tied) beroperasi paralel dengan jaringan utilitas (PLN). Karena tidak wajib menggunakan baterai, biaya investasi awalnya lebih efisien untuk daerah yang listrik PLN-nya sudah stabil.',
+        },
+        {
+          id: 4,
+          topicId: 1,
+          tpack: 'CK',
+          question:
+            'Dibandingkan dengan penggunaan generator diesel (genset) berbahan bakar solar pada skala rumah tangga, keunggulan operasional utama sistem PLTS atap adalah...',
+          options: [
+            'Dapat menghasilkan daya puncak maksimum pada tengah malam tanpa memerlukan baterai.',
+            'Tidak membutuhkan perawatan maupun pembersihan permukaan panel sepanjang usia pakai.',
+            'Mampu menggandakan daya listrik keluaran tanpa memandang luas area atap yang tersedia.',
+            'Beroperasi senyap tanpa kebisingan mekanis, bebas polusi asap lokal, dan tanpa pembelian bahan bakar harian.',
+            'Memiliki komponen bergerak berkecepatan tinggi yang mempercepat transfer panas ke ruang keluarga.',
+          ],
+          correct: 3,
+          feedback:
+            'PLTS bekerja secara solid-state (tanpa bagian mekanis berputar), sehingga sangat senyap, tidak melepaskan asap/polusi lokal di lingkungan rumah, dan tidak memerlukan biaya pembelian BBM rutin seperti genset.',
+        },
+        {
+          id: 5,
+          topicId: 1,
+          tpack: 'CK',
+          question:
+            'Energi surya sering dikategorikan sebagai sumber energi yang bersifat intermittent (tidak kontinu). Implikasi paling tepat dari sifat tersebut pada perancangan PLTS rumahan adalah...',
+          options: [
+            'Panel surya tidak boleh dipasang menghadap ke langit terbuka karena bisa rusak oleh radiasi.',
+            'Listrik rumah tangga hanya boleh menggunakan perangkat elektronik bertegangan di bawah 5 Volt.',
+            'Sistem PLTS sama sekali tidak bisa diterapkan pada negara beriklim tropis seperti Indonesia.',
+            'Inverter harus selalu dilepas setiap kali matahari terbenam agar instalasi rumah tidak terbakar.',
+            'Output listrik berfluktuasi mengikuti cuaca dan siklus siang-malam sehingga dibutuhkan jaringan listrik atau baterai penyimpanan untuk pasokan malam hari.',
+          ],
+          correct: 4,
+          feedback:
+            'Sifat intermittent berarti intensitas sinar matahari berubah-ubah (awan, hujan, malam hari). Solusinya dalam sistem domestik adalah menyambungkan PLTS ke jaringan PLN (On-Grid) atau menyimpan kelebihan energi ke baterai (Off-Grid/Hybrid).',
+        },
+        {
+          id: 6,
+          topicId: 1,
+          tpack: 'TPACK',
+          question:
+            'Dalam kerangka TPACK, guru menyajikan infografis perbandingan PLTS dan energi konvensional menggunakan Canva melalui metode ceramah dan diskusi. Nilai tambah pedagogis utama dari integrasi ini adalah...',
+          options: [
+            'Menggantikan seluruh perhitungan teknis listrik sehingga siswa tidak perlu mengenal rumus.',
+            'Visualisasi terstruktur memudahkan siswa memahami peta konsep perbedaan kedua sistem energi sekaligus memicu pertanyaan aktif saat diskusi.',
+            'Menghilangkan peran interaksi guru dan siswa karena slide presentasi otomatis menilai jawaban.',
+            'Membuat ukuran fisik panel surya pada atap rumah dapat dihitung otomatis tanpa data beban.',
+            'Memungkinkan siswa menguji efisiensi suhu modul surya secara real-time layaknya simulator meteorologi.',
+          ],
+          correct: 1,
+          feedback:
+            'Integrasi Canva (TK) dengan materi definisi & perbedaan energi (CK) dalam metode ceramah-diskusi (PK) membentuk pembelajaran TPACK yang memperjelas konsep abstrak melalui visualisasi menarik sehingga diskusi kelas lebih fokus dan interaktif.',
+        },
+
+        // -------------------- TOPIK 2: KOMPONEN UTAMA SISTEM PLTS --------------------
+        {
+          id: 7,
+          topicId: 2,
+          tpack: 'CK',
+          question:
+            'Komponen pada sistem PLTS ber-baterai yang berfungsi mengatur arus dan tegangan pengisian dari panel surya ke baterai agar terhindar dari overcharging serta mencegah arus balik di malam hari adalah...',
+          options: [
+            'Grid-Tie Inverter (GTI)',
+            'Transformator Step-Up',
+            'Solar Charge Controller (SCC)',
+            'Miniature Circuit Breaker (MCB) AC',
+            'Surge Protection Device (SPD)',
+          ],
+          correct: 2,
+          feedback:
+            'Solar Charge Controller (SCC)—tipe PWM maupun MPPT—menjaga tegangan/arus pengisian aman bagi baterai agar tidak overcharge, melindungi dari over-discharge, dan memblokir arus balik dari baterai ke panel saat gelap.',
+        },
+        {
+          id: 8,
+          topicId: 2,
+          tpack: 'CK',
+          question:
+            'Alat yang wajib terpasang agar daya listrik dari panel surya maupun baterai dapat menyalakan peralatan rumah tangga standar di Indonesia (220 V / 50 Hz) adalah Inverter, karena fungsinya...',
+          options: [
+            'Mengubah arus listrik searah (DC) menjadi arus listrik bolak-balik (AC).',
+            'Mengubah arus listrik bolak-balik (AC) menjadi arus searah (DC) bertegangan rendah.',
+            'Menyimpan cadangan muatan listrik kimia selama malam hari tanpa konversi.',
+            'Mengukur intensitas radiasi matahari harian di atas genteng rumah.',
+            'Menghubungkan kutub positif dan negatif panel surya secara langsung ke tanah (grounding).',
+          ],
+          correct: 0,
+          feedback:
+            'Panel surya dan baterai menghasilkan listrik arus searah (DC). Mayoritas beban rumah tangga seperti kulkas, kipas, dan TV membutuhkan listrik arus bolak-balik (AC 220V/50Hz), sehingga Inverter mutlak diperlukan untuk konversi DC ke AC.',
+        },
+        {
+          id: 9,
+          topicId: 2,
+          tpack: 'CK',
+          visualKey: 'blockDiagram',
+          question:
+            'Perhatikan diagram blok sistem PLTS atap skala domestik (Off-Grid) di bawah ini. Perangkat keras yang tepat untuk mengisi kotak bertanda [ X ] adalah...',
+          options: [
+            'kWh Meter Ekspor-Impor',
+            'Beban Listrik DC Cadangan',
+            'Generator AC Cadangan',
+            'Solar Charge Controller (SCC)',
+            'Stabilizer Tegangan AC',
+          ],
+          correct: 3,
+          feedback:
+            'Pada diagram blok PLTS Off-Grid, perangkat yang terletak di antara Panel Surya (sumber DC) dan Baterai (penyimpan DC) adalah Solar Charge Controller (SCC) untuk meregulasi tegangan/arus pengisian baterai.',
+        },
+        {
+          id: 10,
+          topicId: 2,
+          tpack: 'CK',
+          visualKey: 'inverterSymbol',
+          question:
+            'Perhatikan simbol diagram blok Perangkat A pada gambar berikut (bagian atas-kiri memuat simbol arus searah dan bawah-kanan memuat gelombang sinus). Nama komponen dan fungsi konversinya adalah...',
+          options: [
+            'Panel Surya — mengonversi foton menjadi arus AC.',
+            'Solar Charge Controller — menurunkan arus AC menjadi DC.',
+            'Rectifier — mengonversi arus AC menjadi arus DC.',
+            'Baterai Lithium — menaikkan frekuensi arus AC 50 Hz.',
+            'Inverter — mengonversi arus DC menjadi arus AC.',
+          ],
+          correct: 4,
+          feedback:
+            'Kotak diagonal dengan simbol garis lurus/putus (DC) di sisi masukan kiri dan gelombang sinus (AC) di sisi keluaran kanan adalah simbol standar IEC untuk Inverter (konversi DC ke AC).',
+        },
+        {
+          id: 11,
+          topicId: 2,
+          tpack: 'CK',
+          question:
+            'Salah satu jenis baterai yang semakin populer digunakan pada PLTS domestik modern karena memiliki Depth of Discharge (DoD) tinggi (80%–90%), efisiensi pengisian baik, dan umur siklus panjang adalah...',
+          options: [
+            'Baterai Nikel-Kadmium sekali pakai (primer)',
+            'Baterai Lithium Iron Phosphate (LiFePO₄ / LFP)',
+            'Baterai Seng-Karbon ukuran AA',
+            'Kapasitor Elektrolit tegangan rendah',
+            'Akumulator timbal-asam basah otomotif standar (starting battery)',
+          ],
+          correct: 1,
+          feedback:
+            'Baterai LiFePO₄ (LFP) menawarkan keamanan termal tinggi, siklus hidup ribuan kali, serta DoD hingga 80%–90%—jauh lebih unggul dibanding aki timbal-asam konvensional yang umumnya dibatasi DoD ~50%.',
+        },
+        {
+          id: 12,
+          topicId: 2,
+          tpack: 'TCK',
+          question:
+            'Pada pemetaan TCK, penggunaan YouTube / video animasi untuk mengenalkan komponen utama PLTS dinilai sangat efektif dibandingkan daftar teks semata karena...',
+          options: [
+            'Video animasi dapat menggantikan seluruh pengujian fisik instalasi tegangan tinggi di lapangan.',
+            'Siswa otomatis memperoleh sertifikasi teknisi PLTS hanya dari menonton tayangan video.',
+            'Video animasi mampu memvisualisasikan bentuk fisik perangkat, sambungan antarblok, dan alur energi listrik secara dinamis.',
+            'Tayangan video membuat kapasitas penyimpanan baterai rumah menjadi lebih besar secara nyata.',
+            'Penggunaan video selalu menghemat waktu sehingga guru tidak perlu menjelaskan fungsi tiap perangkat.',
+          ],
+          correct: 2,
+          feedback:
+            'Materi komponen PLTS bersifat faktual-visual (nama, bentuk fisik, simbol diagram blok). Video animasi memperlihatkan wujud perangkat keras dan alur aliran daya DC→AC secara hidup sehingga daya ingat siswa jauh lebih kuat.',
+        },
+
+        // -------------------- TOPIK 3: PRINSIP KERJA & EFEK FOTOVOLTAIK --------------------
+        {
+          id: 13,
+          topicId: 3,
+          tpack: 'CK',
+          question:
+            'Urutan mekanisme sebab-akibat yang benar saat terjadinya efek fotovoltaik pada sel surya sehingga menghasilkan arus listrik adalah...',
+          options: [
+            'Foton menumbuk semikonduktor → pasangan elektron-hole terbentuk → medan listrik p-n junction memisahkan muatan → arus DC mengalir lewat rangkaian luar.',
+            'Arus AC PLN masuk ke sel surya → silikon memanas → foton dipancarkan keluar → tegangan baterai naik.',
+            'Medan magnet bumi memutar inti silikon → elektron berhenti bergerak → beda potensial terbentuk di kaca penutup.',
+            'Panas atap menguapkan cairan elektrolit → uap memutar mikro-turbin di dalam panel → listrik AC terbentuk.',
+            'Elektron bergabung seluruhnya dengan hole → energi foton ditolak kaca → arus listrik langsung naik tanpa sambungan luar.',
+          ],
+          correct: 0,
+          feedback:
+            'Efek fotovoltaik terjadi ketika foton cahaya diserap material semikonduktor sehingga melepaskan elektron (terbentuk pasangan elektron-hole). Medan listrik internal p-n junction memisahkan keduanya ke kutub berlawanan dan mendorong arus DC melewati beban eksternal.',
+        },
+        {
+          id: 14,
+          topicId: 3,
+          tpack: 'CK',
+          question:
+            'Material semikonduktor utama pada panel surya komersial adalah Silikon (Si). Agar terbentuk daerah tipe-n (kelebihan elektron bebas) dan tipe-p (kelebihan hole), silikon umumnya didoping berturut-turut dengan unsur...',
+          options: [
+            'Tembaga (Cu) dan Aluminium (Al)',
+            'Oksigen (O) dan Hidrogen (H)',
+            'Natrium (Na) dan Klorin (Cl)',
+            'Fosfor (P) untuk tipe-n dan Boron (B) untuk tipe-p',
+            'Besi (Fe) untuk tipe-n dan Perak (Ag) untuk tipe-p',
+          ],
+          correct: 3,
+          feedback:
+            'Silikon memiliki 4 elektron valensi. Doping dengan Fosfor (golongan V, 5 elektron valensi) menghasilkan kelebihan elektron bebas (tipe-n), sedangkan doping dengan Boron (golongan III, 3 elektron valensi) menciptakan kekurangan elektron atau hole (tipe-p).',
+        },
+        {
+          id: 15,
+          topicId: 3,
+          tpack: 'CK',
+          question:
+            'Fungsi paling krusial dari lapisan persambungan p-n (p-n junction) di dalam sebuah sel surya fotovoltaik saat terpapar sinar matahari adalah...',
+          options: [
+            'Memantulkan seluruh spektrum cahaya tampak kembali ke atmosfer.',
+            'Mendinginkan permukaan sel surya agar tetap di bawah 0°C pada siang hari.',
+            'Mengubah frekuensi arus DC menjadi gelombang sinus AC 50 Hz.',
+            'Meningkatkan hambatan seri kabel luar hingga arus tidak bisa mengalir.',
+            'Membentuk medan listrik internal untuk memisahkan elektron menuju sisi-n dan hole menuju sisi-p sehingga mencegah rekombinasi langsung.',
+          ],
+          correct: 4,
+          feedback:
+            'Tanpa medan listrik internal pada p-n junction (daerah deplesi), elektron yang tereksitasi oleh foton akan segera kembali mengisi hole (rekombinasi) dan hanya menghasilkan panas, bukan beda potensial maupun arus listrik berguna.',
+        },
+        {
+          id: 16,
+          topicId: 3,
+          tpack: 'CK',
+          question:
+            'Sel surya silikon memiliki energi celah pita (bandgap, Eg) sekitar 1,1 eV. Syarat energi foton (E = h·f) agar dapat mengeksitasi elektron dari pita valensi ke pita konduksi adalah...',
+          options: [
+            'Energi foton harus bernilai nol mutlak.',
+            'Energi foton harus lebih besar atau sama dengan energi celah pita (E ≥ Eg).',
+            'Energi foton wajib selalu kurang dari setengah energi celah pita (E < 0,5·Eg).',
+            'Frekuensi cahaya harus sekecil mungkin agar tidak melewati kaca pelindung.',
+            'Energi foton tidak memengaruhi pelepasan elektron sama sekali.',
+          ],
+          correct: 1,
+          feedback:
+            'Agar elektron mampu melompat melintasi bandgap menuju pita konduksi, energi foton yang menumbuk harus memenuhi syarat E ≥ Eg (~1,1 eV pada silikon). Foton berenergi di bawah Eg akan diteruskan atau tidak efektif menghasilkan arus.',
+        },
+        {
+          id: 17,
+          topicId: 3,
+          tpack: 'CK',
+          question:
+            'Pada malam hari gelap (iradiasi 0 W/m²), panel surya tidak menghasilkan arus listrik ke beban meskipun seluruh kabel terpasang dengan baik. Alasan fisika paling tepat adalah...',
+          options: [
+            'Persambungan p-n junction menghilang setiap kali suhu udara turun di bawah 30°C.',
+            'Rangka aluminium panel surya berubah menjadi isolator sempurna saat gelap.',
+            'Tidak tersedia foton cahaya berenergi cukup untuk membentuk pasangan elektron-hole baru.',
+            'Seluruh atom silikon di dalam modul terurai sementara menjadi gas netral.',
+            'Arus listrik yang keluar tertahan oleh gaya gravitasi yang membalik arah elektron.',
+          ],
+          correct: 2,
+          feedback:
+            'Konversi fotovoltaik bergantung langsung pada pasokan foton cahaya. Pada kegelapan total tidak ada pembangkitan pasangan elektron-hole baru sehingga tidak terjadi dorongan arus keluaran dari sel surya.',
+        },
+        {
+          id: 18,
+          topicId: 3,
+          tpack: 'TPACK',
+          question:
+            'Berdasarkan pemetaan TPACK Anda, mengapa metode diskusi kelompok dan tanya jawab tepat dilakukan bersama video animasi pada topik efek fotovoltaik?',
+          options: [
+            'Karena proses atomik bersifat abstrak; diskusi dan tanya jawab membantu mahasiswa memverifikasi hubungan sebab-akibat pergerakan elektron-hole serta meluruskan miskonsepsi.',
+            'Karena video animasi tidak pernah memuat suara penjelasan sehingga siswa wajib menebak sendiri.',
+            'Agar nilai tugas kelompok dapat langsung dikonversi ke satuan Watt-peak modul.',
+            'Supaya seluruh siswa menghindari pemakaian buku catatan maupun sumber belajar ilmiah lain.',
+            'Karena diskusi kelompok hanya diperbolehkan untuk topik fisika atom tanpa kaitan energi.',
+          ],
+          correct: 0,
+          feedback:
+            'Integrasi pedagogi aktif (diskusi & tanya jawab) setelah demonstrasi video animasi memungkinkan siswa mengartikulasikan ulang pemahaman mikroskopis efek fotovoltaik, saling menguji logika sebab-akibat, dan mengoreksi miskonsepsi secara efektif.',
+        },
+
+        // -------------------- TOPIK 4: FAKTOR PENGARUH KINERJA PLTS --------------------
+        {
+          id: 19,
+          topicId: 4,
+          tpack: 'CK',
+          visualKey: 'curveIV',
+          question:
+            'Amati grafik kurva arus-tegangan (I-V) panel surya pada suhu konstan 25°C berikut. Berdasarkan grafik tersebut, dampak peningkatan intensitas radiasi matahari (dari 300 ke 1000 W/m²) adalah...',
+          options: [
+            'Arus hubung singkat (Isc) menurun tajam sementara tegangan rangkaian terbuka (Voc) naik dua kali lipat.',
+            'Tegangan rangkaian terbuka (Voc) meningkat proporsional lima kali lipat, sedangkan arus tetap konstan.',
+            'Baik arus maupun tegangan sama sekali tidak berubah terhadap perubahan intensitas cahaya.',
+            'Arus hubung singkat (Isc) meningkat secara hampir proporsional, sedangkan tegangan (Voc) hanya bertambah sedikit.',
+            'Daya keluaran maksimum turun mendekati nol saat radiasi mencapai 1000 W/m².',
+          ],
+          correct: 3,
+          feedback:
+            'Sesuai kurva I-V, kenaikan iradiasi memperbanyak jumlah foton sehingga arus (Isc) naik hampir linear (3 A → 6 A → 10 A), sementara tegangan rangkaian terbuka (Voc) hanya naik tipis secara logaritmik (~35 V → 38 V). Hasilnya daya keluaran naik drastis.',
+        },
+        {
+          id: 20,
+          topicId: 4,
+          tpack: 'CK',
+          visualKey: 'curvePV',
+          question:
+            'Berdasarkan grafik kurva daya-tegangan (P-V) berikut pada iradiasi tetap 1000 W/m², kesimpulan yang tepat tentang pengaruh kenaikan suhu sel surya terhadap kinerjanya adalah...',
+          options: [
+            'Semakin panas suhu modul, semakin tinggi tegangan dan daya maksimum yang dihasilkan.',
+            'Kenaikan suhu dari 25°C ke 65°C menyebabkan arus listrik turun menjadi nol ampere.',
+            'Suhu permukaan panel hanya memengaruhi warna rangka kaca tanpa efek kelistrikan.',
+            'Daya maksimum baru tercapai apabila suhu sel dinaikkan hingga mendekati titik didih air.',
+            'Kenaikan suhu sel menurunkan tegangan keluaran sehingga daya maksimum (Pmax) panel surya ikut menurun.',
+          ],
+          correct: 4,
+          feedback:
+            'Panel surya umumnya memiliki koefisien suhu daya negatif. Ketika suhu sel naik (25°C → 45°C → 65°C), energi bandgap menurun sedikit sehingga tegangan turun cukup tajam dan puncak daya bergeser turun (400 W → 368 W → 336 W).',
+        },
+        {
+          id: 21,
+          topicId: 4,
+          tpack: 'CK',
+          question:
+            'Spesifikasi daya puncak (Watt-peak / Wp) pada lembar data panel surya selalu diuji pada Kondisi Uji Standar atau Standard Test Conditions (STC), yaitu...',
+          options: [
+            'Iradiasi 1000 W/m², suhu sel 25°C, dan massa udara AM 1,5.',
+            'Iradiasi 500 W/m², suhu ruang 40°C, dan kelembapan relatif 90%.',
+            'Iradiasi 1000 W/m², suhu sel 65°C, dan kecepatan angin 20 m/s.',
+            'Iradiasi 250 W/m², suhu sel 10°C, dan tekanan udara 2 atm.',
+            'Iradiasi 1200 W/m², suhu sel 25°C, dan sudut datang 0° malam hari.',
+          ],
+          correct: 0,
+          feedback:
+            'Standard Test Conditions (STC) secara internasional ditetapkan pada iradiasi matahari 1000 W/m², suhu sel surya 25°C, dan spektrum Air Mass (AM) 1,5. Pada kondisi lapangan sebenarnya (sering lebih panas dari 25°C), output riil lazimnya lebih rendah dari nilai Wp.',
+        },
+        {
+          id: 22,
+          topicId: 4,
+          tpack: 'CK',
+          question:
+            'Sebuah modul surya berkapasitas 400 Wp memiliki koefisien suhu daya (Pmax) sebesar −0,4%/°C. Jika saat terik di lapangan suhu sel mencapai 55°C pada iradiasi 1000 W/m², estimasi daya keluarannya adalah...',
+          options: [
+            '448 W',
+            '388 W',
+            '352 W',
+            '312 W',
+            '280 W',
+          ],
+          correct: 2,
+          feedback:
+            'Langkah hitung: ΔT = 55°C − 25°C (STC) = 30°C. Persentase penurunan = 30 × (−0,4%) = −12%. Penurunan daya = 12% × 400 W = 48 W. Jadi estimasi output = 400 − 48 = 352 W.',
+        },
+        {
+          id: 23,
+          topicId: 4,
+          tpack: 'TCK',
+          question:
+            'Saat siswa melakukan eksplorasi mandiri menggunakan NREL PVWatts Calculator untuk lokasi rumah di Indonesia, parameter utama yang menentukan estimasi produksi energi tahunan (kWh) pada hasil simulasi adalah...',
+          options: [
+            'Warna cat dinding ruang tamu dan merk televisi yang digunakan pemilik rumah.',
+            'Data radiasi matahari lokasi, kapasitas DC sistem (kW), kemiringan (tilt), arah hadap (azimuth), serta rugi-rugi sistem (system losses).',
+            'Ukuran diameter tangki air bersih serta jumlah kamar mandi di rumah tinggal.',
+            'Harga beli pulsa telepon seluler serta kecepatan koneksi internet bulanan.',
+            'Jenis pondasi beton rumah dan tinggi pagar halaman belakang.',
+          ],
+          correct: 1,
+          feedback:
+            'NREL PVWatts menghitung estimasi kWh berdasarkan data cuaca/iradiasi lokal, kapasitas array DC (kW), orientasi panel (tilt & azimuth), tipe pemasangan (mounting), dan parameter kerugian sistem (suhu, debu/soiling, kabel, inverter).',
+        },
+        {
+          id: 24,
+          topicId: 4,
+          tpack: 'TPACK',
+          question:
+            'Berdasarkan analisis suhu terhadap efisiensi modul (yang juga terlihat saat membandingkan opsi Open Rack vs Close Roof Mount di NREL PVWatts), praktik pemasangan atap yang disarankan untuk menjaga kinerja PLTS tetap optimal adalah...',
+          options: [
+            'Menutup rapat celah belakang panel menggunakan busa tebal agar panas terperangkap.',
+            'Mengecat permukaan kaca depan panel surya dengan warna hitam pekat.',
+            'Menempatkan panel tepat di bawah bayangan pohon rindang sepanjang hari.',
+            'Menghilangkan seluruh konektor ventilasi atap agar udara luar tidak masuk.',
+            'Menyisakan jarak celah ventilasi udara di bawah modul surya agar panas dapat terbuang secara konveksi.',
+          ],
+          correct: 4,
+          feedback:
+            'Ventilasi udara yang baik di bawah panel (open/standoff mounting) memungkinkan aliran konveksi membawa panas keluar dari bagian belakang modul sehingga suhu kerja lebih rendah dan penurunan daya termal dapat ditekan.',
+        },
+
+        // -------------------- TOPIK 5: LANGKAH PERHITUNGAN KEBUTUHAN PLTS --------------------
+        {
+          id: 25,
+          topicId: 5,
+          tpack: 'CK',
+          question:
+            'Urutan langkah prosedural paling sistematis dalam merencanakan kapasitas PLTS atap skala domestik (Off-Grid) adalah...',
+          options: [
+            'Membeli inverter acak → memilih baterai terkecil → memasang panel di ruang tertutup → menghitung beban lampu.',
+            'Menghitung luas kamar tidur → menentukan ukuran kabel AC → membeli panel surya tanpa audit energi.',
+            'Memasang tiang penangkal petir → memilih merk SCC → menghitung rugi kabel → memprediksi tagihan tahun lalu.',
+            'Audit energi beban harian (Wh) → hitung kebutuhan daya array (Wp) berdasarkan PSH & efisiensi → tentukan jumlah panel → hitung kapasitas baterai (Ah) → tentukan spesifikasi SCC & Inverter.',
+            'Menentukan jumlah modul surya terlebih dahulu baru membatasi pemakaian lampu dan kulkas mengikuti sisa daya.',
+          ],
+          correct: 3,
+          feedback:
+            'Perencanaan PLTS selalu dimulai dari sisi kebutuhan beban (audit Wh/hari), dilanjutkan perhitungan daya PV (memperhitungkan PSH dan efisiensi sistem), jumlah lembar panel, ukuran bank baterai (Ah, tegangan, DoD, otonomi), hingga rating SCC dan Inverter.',
+        },
+        {
+          id: 26,
+          topicId: 5,
+          tpack: 'CK',
+          visualKey: 'sheetsTable',
+          question:
+            'Perhatikan tabel audit beban harian rumah tangga pada Google Sheets berikut. Nilai total energi harian dan rumus Google Sheets yang tepat untuk diisikan pada sel E6 adalah...',
+          options: [
+            '1.400 Wh dengan rumus =AVERAGE(E2:E5)',
+            '2.600 Wh dengan rumus =SUM(E2:E5)',
+            '2.400 Wh dengan rumus =COUNT(E2:E5)',
+            '3.200 Wh dengan rumus =MAX(E2:E5)',
+            '2.100 Wh dengan rumus =SUM(B2:D5)',
+          ],
+          correct: 1,
+          feedback:
+            'Total energi dihitung dengan menjumlahkan kolom E baris 2–5: 300 (Lampu) + 800 (Kipas) + 300 (TV) + 1.200 (Kulkas) = 2.600 Wh/hari. Rumus penjumlahan yang benar di Google Sheets adalah =SUM(E2:E5).',
+        },
+        {
+          id: 27,
+          topicId: 5,
+          tpack: 'CK',
+          question:
+            'Melanjutkan audit beban sebesar 2.600 Wh/hari, jika efisiensi keseluruhan sistem (derating factor) diasumsikan 80% (0,8) dan Peak Sun Hours (PSH) di lokasi adalah 4 jam/hari, kapasitas daya minimum array panel surya yang diperlukan adalah...',
+          options: [
+            '325,0 Wp',
+            '650,0 Wp',
+            '812,5 Wp',
+            '1.040,0 Wp',
+            '2.080,0 Wp',
+          ],
+          correct: 2,
+          feedback:
+            'Langkah hitung: Energi yang harus dibangkitkan PV = 2.600 / 0,8 = 3.250 Wh/hari. Kapasitas minimum array = 3.250 Wh / 4 jam (PSH) = 812,5 Wp. (Cek balik: 812,5 × 4 × 0,8 = 2.600 Wh).',
+        },
+        {
+          id: 28,
+          topicId: 5,
+          tpack: 'CK',
+          question:
+            'Jika kapasitas minimum array panel surya hasil perhitungan adalah 812,5 Wp dan modul surya yang tersedia di pasaran berkapasitas 450 Wp per lembar, jumlah minimum panel surya yang harus dipasang adalah...',
+          options: [
+            '2 lembar modul (total 900 Wp)',
+            '1 lembar modul (total 450 Wp)',
+            '3 lembar modul (total 1.350 Wp)',
+            '4 lembar modul (total 1.800 Wp)',
+            '5 lembar modul (total 2.250 Wp)',
+          ],
+          correct: 0,
+          feedback:
+            'Pembagian jumlah modul: 812,5 Wp / 450 Wp = 1,81 lembar. Dalam prosedur perancangan PLTS, jumlah panel wajib dibulatkan ke atas agar energi harian tercukupi, yaitu menjadi 2 lembar modul (total kapasitas terpasang 900 Wp ≥ 812,5 Wp).',
+        },
+        {
+          id: 29,
+          topicId: 5,
+          tpack: 'CK',
+          question:
+            'Sebuah rumah membutuhkan energi cadangan malam hari sebesar 2.400 Wh (otonomi 1 hari) pada sistem baterai 12 V dengan batas Depth of Discharge (DoD) maksimal 80% (0,8). Kapasitas minimum bank baterai yang diperlukan (abaikan rugi inverter sementara) adalah...',
+          options: [
+            '125 Ah',
+            '160 Ah',
+            '200 Ah',
+            '250 Ah',
+            '300 Ah',
+          ],
+          correct: 3,
+          feedback:
+            'Langkah hitung: Energi nominal baterai = 2.400 Wh / 0,8 = 3.000 Wh. Kapasitas minimum dalam Ampere-hour = 3.000 Wh / 12 V = 250 Ah. (Cek balik: 250 Ah × 12 V × 0,8 = 2.400 Wh).',
+        },
+        {
+          id: 30,
+          topicId: 5,
+          tpack: 'TPACK',
+          question:
+            'Dalam pelaksanaan praktik digital materi perhitungan PLTS rumahan, alasan terbaik memadukan Web Kalkulator Surya dengan Google Sheets adalah...',
+          options: [
+            'Menghilangkan kebutuhan siswa memahami satuan Watt, Watt-hour, dan Ampere-hour.',
+            'Menjamin perangkat panel surya di toko elektronik menjadi jauh lebih murah secara otomatis.',
+            'Membatasi siswa agar hanya dapat menghitung untuk satu merk kulkas tertentu saja.',
+            'Menghapus data audit beban lama setiap kali spreadsheet dibuka ulang.',
+            'Siswa tetap memahami alur logika rumus secara transparan di Google Sheets, dapat memvalidasi hasil lewat web kalkulator surya, dan cepat melakukan simulasi ulang bila beban berubah.',
+          ],
+          correct: 4,
+          feedback:
+            'Menggabungkan Google Sheets dan Web Kalkulator Surya mendukung pembelajaran prosedural tingkat tinggi: rumus di spreadsheet melatih penalaran matematis/transparansi tahap hitung, sementara kalkulator web berfungsi sebagai alat validasi dan simulasi cepat.',
+        },
+      ];
+
+      // =========================================================================
+      // 4. STATE APLIKASI
+      // =========================================================================
+      const EXAM_DURATION_SEC = 45 * 60; // 45 menit
+      const STORAGE_HISTORY_KEY = 'cbt_plts_tpack_history_v1';
+      const STORAGE_THEME_KEY = 'cbt_plts_tpack_theme_v1';
+      const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+      const KKM_SCORE = 75;
+      const RING_CIRCUMFERENCE = 326.73;
+
+      const state = {
+        studentName: '',
+        studentId: '',
+        mode: 'practice', // 'practice' | 'exam'
+        activeQuestions: [], // salinan soal yang sudah diacak & di-map
+        currentIndex: 0,
+        answers: {}, // { [questionId]: origOptionIndex }
+        flags: {}, // { [questionId]: boolean }
+        checked: {}, // { [questionId]: boolean } khusus mode latihan
+        remainingSec: EXAM_DURATION_SEC,
+        startedAt: null,
+        elapsedSec: 0,
+        timerId: null,
+        reviewFilter: 'all', // 'all' | 'correct' | 'wrong' | 'empty'
+        reviewTopicFilter: 'all', // 'all' | '1'..'5'
+        lastResult: null,
+      };
+
+      let toastTimer = null;
+
+      // =========================================================================
+      // 5. UTILITAS UMUM
+      // =========================================================================
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(text) {
+        return String(text ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function shuffleArray(list) {
+        const arr = [...list];
+        for (let i = arr.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function formatTime(totalSeconds) {
+        const safe = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(safe / 60);
+        const secs = safe % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function showToast(message, duration = 2600) {
+        const el = $('toast-msg');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, duration);
+      }
+
+      function getPredicate(score) {
+        if (score >= 90) {
+          return {
+            label: 'Sangat Baik (Tuntas)',
+            badgeClass:
+              'mt-2 inline-flex items-center rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
+            ringClass: 'stroke-emerald-500 transition-all duration-1000 ease-out',
+            summary:
+              'Luar biasa! Pemahaman Anda terhadap konsep, komponen, efek fotovoltaik, faktor lingkungan, serta prosedur perhitungan PLTS atap skala domestik sangat matang.',
+          };
+        }
+        if (score >= KKM_SCORE) {
+          return {
+            label: 'Baik (Tuntas KKM)',
+            badgeClass:
+              'mt-2 inline-flex items-center rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold text-blue-800 dark:bg-blue-500/20 dark:text-blue-300',
+            ringClass: 'stroke-blue-500 transition-all duration-1000 ease-out',
+            summary:
+              'Selamat, Anda telah melampaui KKM 75! Tinjau kembali pembahasan pada soal yang masih salah untuk semakin memantapkan penguasaan materi TPACK PLTS.',
+          };
+        }
+        if (score >= 60) {
+          return {
+            label: 'Cukup (Perlu Penguatan)',
+            badgeClass:
+              'mt-2 inline-flex items-center rounded-full bg-amber-100 px-3.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+            ringClass: 'stroke-amber-500 transition-all duration-1000 ease-out',
+            summary:
+              'Capaian Anda sudah mendekati KKM 75. Fokus pelajari kembali topik yang persentasenya masih rendah menggunakan rekomendasi media TPACK di bawah ini.',
+          };
+        }
+        return {
+          label: 'Perlu Remedial',
+          badgeClass:
+            'mt-2 inline-flex items-center rounded-full bg-rose-100 px-3.5 py-1 text-xs font-bold text-rose-800 dark:bg-rose-500/20 dark:text-rose-300',
+          ringClass: 'stroke-rose-500 transition-all duration-1000 ease-out',
+          summary:
+            'Anda belum mencapai KKM 75. Disarankan mengulas ulang slide Canva, video animasi, simulasi NREL PVWatts, serta latihan perhitungan Google Sheets sebelum mengulang CBT.',
+        };
+      }
+
+      // =========================================================================
+      // 6. TEMA GELAP / TERANG
+      // =========================================================================
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        // Aman untuk elemen SVG: gunakan classList.toggle, bukan .className
+        $('icon-moon').classList.toggle('hidden', isDark);
+        $('icon-sun').classList.toggle('hidden', !isDark);
+      }
+
+      function initTheme() {
+        let isDark = false;
+        try {
+          const saved = localStorage.getItem(STORAGE_THEME_KEY);
+          if (saved === 'dark') {
+            isDark = true;
+          } else if (saved === 'light') {
+            isDark = false;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            isDark = true;
+          }
+        } catch (err) {
+          isDark = false;
+        }
+        applyTheme(isDark);
+      }
+
+      // =========================================================================
+      // 7. NAVIGASI TAMPILAN & DRAWER MOBILE
+      // =========================================================================
+      function switchView(viewName) {
+        $('view-welcome').classList.toggle('hidden', viewName !== 'welcome');
+        $('view-exam').classList.toggle('hidden', viewName !== 'exam');
+        $('view-result').classList.toggle('hidden', viewName !== 'result');
+
+        const isExam = viewName === 'exam';
+        const timerWrap = $('header-timer-wrap');
+        timerWrap.classList.toggle('hidden', !isExam);
+        timerWrap.classList.toggle('flex', isExam);
+
+        const mobileToggle = $('mobile-nav-toggle');
+        mobileToggle.classList.toggle('hidden', !isExam);
+        mobileToggle.classList.toggle('inline-flex', isExam);
+
+        if (!isExam) {
+          closeMobileDrawer();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openMobileDrawer() {
+        if (window.innerWidth >= 1024) return;
+        const backdrop = $('nav-sidebar-backdrop');
+        const panel = backdrop.firstElementChild;
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add(
+          'fixed',
+          'inset-0',
+          'z-40',
+          'flex',
+          'items-center',
+          'justify-end',
+          'bg-slate-900/50',
+          'p-3',
+          'backdrop-blur-sm'
+        );
+        if (panel) {
+          panel.classList.add('w-full', 'max-w-sm', 'max-h-[92vh]', 'overflow-y-auto');
+        }
+      }
+
+      function closeMobileDrawer() {
+        const backdrop = $('nav-sidebar-backdrop');
+        const panel = backdrop.firstElementChild;
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove(
+          'fixed',
+          'inset-0',
+          'z-40',
+          'flex',
+          'items-center',
+          'justify-end',
+          'bg-slate-900/50',
+          'p-3',
+          'backdrop-blur-sm'
+        );
+        if (panel) {
+          panel.classList.remove('w-full', 'max-w-sm', 'max-h-[92vh]', 'overflow-y-auto');
+        }
+      }
+
+      // =========================================================================
+      // 8. KISI-KISI & RIWAYAT SKOR BERANDA
+      // =========================================================================
+      function renderBlueprint() {
+        const grid = $('blueprint-grid');
+        if (!grid) return;
+
+        grid.innerHTML = Object.values(TOPICS)
+          .map((t) => {
+            const count = QUESTION_BANK.filter((q) => q.topicId === t.id).length;
+            return `
+              <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-amber-300 dark:border-slate-700/70 dark:bg-slate-800/50">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="rounded-lg bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                      Topik ${t.id}
+                    </span>
+                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      ${count} Soal
+                    </span>
+                  </div>
+                  <h4 class="mt-2.5 text-sm font-bold leading-snug text-slate-900 dark:text-white">
+                    ${escapeHtml(t.title)}
+                  </h4>
+                  <p class="mt-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                    Tipe: <strong>${escapeHtml(t.knowledgeType)}</strong>
+                  </p>
+                </div>
+                <div class="mt-3 space-y-1 border-t border-slate-200/80 pt-2.5 text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                  <p class="truncate" title="${escapeHtml(t.tech)}">Media: ${escapeHtml(t.tech)}</p>
+                  <p class="truncate" title="${escapeHtml(t.pedagogy)}">Metode: ${escapeHtml(t.pedagogy)}</p>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveHistory(entry) {
+        try {
+          const current = loadHistory();
+          const updated = [entry, ...current].slice(0, 6);
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(updated));
+        } catch (err) {
+          // Abaikan bila penyimpanan lokal tidak tersedia
+        }
+      }
+
+      function renderHistory() {
+        const card = $('history-card');
+        const list = $('history-list');
+        if (!card || !list) return;
+
+        const items = loadHistory();
+        if (items.length === 0) {
+          card.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+
+        card.classList.remove('hidden');
+        list.innerHTML = items
+          .map((item) => {
+            const passed = item.score >= KKM_SCORE;
+            const badgeCls = passed
+              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+              : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300';
+            return `
+              <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/50">
+                <div class="min-w-0">
+                  <p class="truncate text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(item.name)}</p>
+                  <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                    ${escapeHtml(item.modeLabel)} &bull; ${escapeHtml(item.date)}
+                  </p>
+                </div>
+                <div class="shrink-0 text-right">
+                  <span class="inline-flex rounded-lg px-2 py-0.5 text-sm font-extrabold tabular-nums ${badgeCls}">
+                    ${item.score}
+                  </span>
+                  <p class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">${item.correct}/${item.total} benar</p>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function updateModeCardsUI() {
+        const checked = document.querySelector('input[name="exam-mode"]:checked');
+        const mode = checked ? checked.value : 'practice';
+        const activeClasses = [
+          'border-blue-500',
+          'bg-blue-50/70',
+          'dark:border-blue-400',
+          'dark:bg-blue-500/15',
+        ];
+        const idleClasses = ['border-slate-200', 'bg-white', 'dark:border-slate-700', 'dark:bg-slate-900/80'];
+
+        const lblPractice = $('label-mode-practice');
+        const lblExam = $('label-mode-exam');
+
+        if (mode === 'practice') {
+          lblPractice.classList.add(...activeClasses);
+          lblPractice.classList.remove(...idleClasses);
+          lblExam.classList.remove(...activeClasses);
+          lblExam.classList.add(...idleClasses);
+        } else {
+          lblExam.classList.add(...activeClasses);
+          lblExam.classList.remove(...idleClasses);
+          lblPractice.classList.remove(...activeClasses);
+          lblPractice.classList.add(...idleClasses);
+        }
+      }
+
+      // =========================================================================
+      // 9. TIMER & PELAKSANAAN UJIAN CBT
+      // =========================================================================
+      function updateTimerVisual() {
+        const wrap = $('header-timer-wrap');
+        $('timer-display').textContent = formatTime(state.remainingSec);
+
+        const isLow = state.remainingSec <= 300;
+        wrap.classList.toggle('border-rose-300', isLow);
+        wrap.classList.toggle('bg-rose-50', isLow);
+        wrap.classList.toggle('text-rose-700', isLow);
+        wrap.classList.toggle('dark:border-rose-500/40', isLow);
+        wrap.classList.toggle('dark:bg-rose-500/15', isLow);
+        wrap.classList.toggle('dark:text-rose-300', isLow);
+      }
+
+      function startTimer() {
+        clearInterval(state.timerId);
+        updateTimerVisual();
+        state.timerId = setInterval(() => {
+          state.remainingSec -= 1;
+          updateTimerVisual();
+          if (state.remainingSec <= 0) {
+            clearInterval(state.timerId);
+            showToast('Waktu ujian habis! Jawaban dikumpulkan otomatis.');
+            finishExam();
+          }
+        }, 1000);
+      }
+
+      function startExam() {
+        clearInterval(state.timerId);
+
+        // Siapkan salinan soal dengan urutan soal dan pilihan A–E yang selalu diacak
+        const baseList = QUESTION_BANK.map((q) => {
+          const indexedOpts = q.options.map((text, idx) => ({
+            origId: idx,
+            text,
+          }));
+          return {
+            ...q,
+            renderedOptions: shuffleArray(indexedOpts),
+          };
+        });
+
+        state.activeQuestions = shuffleArray(baseList);
+        state.currentIndex = 0;
+        state.answers = {};
+        state.flags = {};
+        state.checked = {};
+        state.remainingSec = EXAM_DURATION_SEC;
+        state.elapsedSec = 0;
+        state.startedAt = Date.now();
+        state.reviewFilter = 'all';
+        state.reviewTopicFilter = 'all';
+
+        const idLabel = state.studentId ? ` (${state.studentId})` : '';
+        $('exam-student-label').textContent = `${state.studentName || 'Peserta'}${idLabel}`;
+
+        const modeBadge = $('exam-mode-badge');
+        if (state.mode === 'practice') {
+          modeBadge.textContent = 'Mode Latihan';
+          modeBadge.className =
+            'rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300';
+        } else {
+          modeBadge.textContent = 'Mode Ujian CBT';
+          modeBadge.className =
+            'rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300';
+        }
+
+        const isPractice = state.mode === 'practice';
+        $('legend-correct-row').classList.toggle('hidden', !isPractice);
+        $('legend-wrong-row').classList.toggle('hidden', !isPractice);
+
+        switchView('exam');
+        renderCurrentQuestion();
+        renderNavGrid();
+        updateExamStats();
+        startTimer();
+      }
+
+      function renderCurrentQuestion() {
+        const q = state.activeQuestions[state.currentIndex];
+        if (!q) return;
+
+        const topic = TOPICS[q.topicId];
+        const selectedOrigId = state.answers[q.id];
+        const isCheckedPractice = state.mode === 'practice' && Boolean(state.checked[q.id]);
+
+        $('q-number').textContent = String(state.currentIndex + 1);
+        $('q-topic-badge').textContent = `Topik ${q.topicId}: ${topic.short}`;
+        $('q-knowledge-badge').textContent = topic.knowledgeType;
+        $('q-tpack-badge').textContent = q.tpack;
+        $('q-tech-badge').textContent = topic.tech;
+        $('q-stem').textContent = q.question;
+
+        // Media visual (SVG / tabel)
+        const visualBox = $('q-visual-container');
+        if (q.visualKey && VISUALS[q.visualKey]) {
+          visualBox.innerHTML = VISUALS[q.visualKey];
+          visualBox.classList.remove('hidden');
+        } else {
+          visualBox.innerHTML = '';
+          visualBox.classList.add('hidden');
+        }
+
+        // Opsi jawaban A–E
+        const optionsContainer = $('q-options');
+        optionsContainer.innerHTML = '';
+
+        q.renderedOptions.forEach((optObj, idx) => {
+          const letter = OPTION_LETTERS[idx];
+          const isSelected = selectedOrigId === optObj.origId;
+          const isCorrectOpt = optObj.origId === q.correct;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(isSelected));
+
+          let containerCls =
+            'flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left text-sm transition sm:p-4';
+          let letterCls =
+            'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold transition';
+
+          if (isCheckedPractice) {
+            btn.disabled = true;
+            if (isCorrectOpt) {
+              containerCls +=
+                ' border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-500/15 dark:text-emerald-100';
+              letterCls += ' bg-emerald-600 text-white';
+            } else if (isSelected && !isCorrectOpt) {
+              containerCls +=
+                ' border-rose-500 bg-rose-50 text-rose-950 dark:border-rose-400 dark:bg-rose-500/15 dark:text-rose-100';
+              letterCls += ' bg-rose-600 text-white';
+            } else {
+              containerCls +=
+                ' border-slate-200 bg-slate-50/70 text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400';
+              letterCls += ' bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400';
+            }
+          } else if (isSelected) {
+            containerCls +=
+              ' border-blue-500 bg-blue-50 text-slate-900 ring-2 ring-blue-500/20 dark:border-blue-400 dark:bg-blue-500/15 dark:text-white';
+            letterCls += ' bg-blue-600 text-white';
+          } else {
+            containerCls +=
+              ' border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-slate-50 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500/60 dark:hover:bg-slate-800';
+            letterCls += ' bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+          }
+
+          btn.className = containerCls;
+
+          const badge = document.createElement('span');
+          badge.className = letterCls;
+          badge.textContent = letter;
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'flex-1 leading-relaxed';
+          textSpan.textContent = optObj.text;
+
+          btn.appendChild(badge);
+          btn.appendChild(textSpan);
+
+          if (!isCheckedPractice) {
+            btn.addEventListener('click', () => {
+              state.answers[q.id] = optObj.origId;
+              renderCurrentQuestion();
+              renderNavGrid();
+              updateExamStats();
+            });
+          }
+
+          optionsContainer.appendChild(btn);
+        });
+
+        // Tombol Cek Jawaban (khusus Mode Latihan)
+        const checkWrap = $('practice-check-wrap');
+        const checkBtn = $('btn-check-answer');
+        if (state.mode === 'practice' && !isCheckedPractice) {
+          checkWrap.classList.remove('hidden');
+          checkBtn.disabled = selectedOrigId === undefined;
+        } else {
+          checkWrap.classList.add('hidden');
+        }
+
+        // Kotak Feedback Langsung
+        const feedbackBox = $('q-feedback-box');
+        if (isCheckedPractice) {
+          const isRight = selectedOrigId === q.correct;
+          const correctIdx = q.renderedOptions.findIndex((o) => o.origId === q.correct);
+          const correctLetter = correctIdx >= 0 ? OPTION_LETTERS[correctIdx] : '?';
+          const correctText = correctIdx >= 0 ? q.renderedOptions[correctIdx].text : '';
+
+          feedbackBox.className = isRight
+            ? 'mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100 sm:p-5'
+            : 'mt-6 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-rose-950 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-100 sm:p-5';
+
+          feedbackBox.innerHTML = `
+            <p class="text-sm font-extrabold">
+              ${isRight ? 'Benar! Pemahaman Anda tepat.' : 'Kurang tepat. Mari periksa penjelasannya.'}
+            </p>
+            <p class="mt-2 text-xs leading-relaxed sm:text-sm">
+              <strong>Kunci Jawaban: ${correctLetter}.</strong> ${escapeHtml(correctText)}
+            </p>
+            <p class="mt-2 border-t border-current/15 pt-2 text-xs leading-relaxed opacity-90 sm:text-sm">
+              ${escapeHtml(q.feedback)}
+            </p>
+          `;
+        } else {
+          feedbackBox.className = 'mt-6 hidden rounded-2xl border p-4 sm:p-5';
+          feedbackBox.innerHTML = '';
+        }
+
+        // Status tombol Ragu-ragu
+        const isFlagged = Boolean(state.flags[q.id]);
+        const flagBtn = $('btn-flag');
+        $('flag-btn-label').textContent = isFlagged ? 'Ditandai Ragu' : 'Ragu-ragu';
+        flagBtn.className = isFlagged
+          ? 'inline-flex items-center gap-1.5 rounded-xl border border-amber-500 bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-amber-500 active:scale-95'
+          : 'inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100 active:scale-95 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300';
+
+        // Tombol Sebelumnya & Selanjutnya
+        $('btn-prev').disabled = state.currentIndex === 0;
+        const isLast = state.currentIndex === state.activeQuestions.length - 1;
+        $('next-btn-label').textContent = isLast ? 'Selesai & Rekap' : 'Selanjutnya';
+      }
+
+      function renderNavGrid() {
+        const grid = $('question-nav-grid');
+        if (!grid) return;
+
+        grid.innerHTML = '';
+        state.activeQuestions.forEach((q, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = String(idx + 1);
+
+          const isActive = idx === state.currentIndex;
+          const isAnswered = state.answers[q.id] !== undefined;
+          const isFlagged = Boolean(state.flags[q.id]);
+          const isCheckedPractice = state.mode === 'practice' && Boolean(state.checked[q.id]);
+
+          let cls =
+            'flex h-10 w-full items-center justify-center rounded-xl text-xs font-bold tabular-nums transition active:scale-95';
+
+          if (isCheckedPractice) {
+            if (state.answers[q.id] === q.correct) {
+              cls += ' bg-emerald-500 text-white hover:bg-emerald-600';
+            } else {
+              cls += ' bg-rose-500 text-white hover:bg-rose-600';
+            }
+          } else if (isFlagged) {
+            cls += ' bg-amber-400 text-slate-900 hover:bg-amber-500';
+          } else if (isAnswered) {
+            cls += ' bg-blue-600 text-white hover:bg-blue-700';
+          } else {
+            cls +=
+              ' bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700';
+          }
+
+          if (isActive) {
+            cls +=
+              ' ring-2 ring-slate-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-slate-900';
+          }
+
+          btn.className = cls;
+          btn.setAttribute('aria-label', `Buka soal nomor ${idx + 1}`);
+          btn.addEventListener('click', () => {
+            state.currentIndex = idx;
+            renderCurrentQuestion();
+            renderNavGrid();
+            closeMobileDrawer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      function updateExamStats() {
+        const total = state.activeQuestions.length;
+        const answered = state.activeQuestions.filter((q) => state.answers[q.id] !== undefined).length;
+        const flagged = state.activeQuestions.filter((q) => Boolean(state.flags[q.id])).length;
+        const empty = total - answered;
+        const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+
+        $('exam-answered-count').textContent = `${answered} / ${total}`;
+        $('mobile-progress-pill').textContent = `${answered}/${total}`;
+        $('exam-progress-bar').style.width = `${pct}%`;
+        $('side-stat-answered').textContent = String(answered);
+        $('side-stat-flagged').textContent = String(flagged);
+        $('side-stat-empty').textContent = String(empty);
+      }
+
+      // =========================================================================
+      // 10. MODAL KONFIRMASI & REKAP SKOR AKHIR
+      // =========================================================================
+      function openConfirmModal() {
+        const total = state.activeQuestions.length;
+        const answered = state.activeQuestions.filter((q) => state.answers[q.id] !== undefined).length;
+        const flagged = state.activeQuestions.filter((q) => Boolean(state.flags[q.id])).length;
+        const empty = total - answered;
+
+        $('modal-answered').textContent = String(answered);
+        $('modal-flagged').textContent = String(flagged);
+        $('modal-empty').textContent = String(empty);
+
+        const modal = $('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        const modal = $('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderBreakdowns(byTopic, byKnowledge, byTpack) {
+        // 1. Per Topik + Rekomendasi TPACK
+        const topicEl = $('topic-breakdown-list');
+        topicEl.innerHTML = Object.values(TOPICS)
+          .map((t) => {
+            const stat = byTopic[t.id] || { correct: 0, total: 0 };
+            const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+            const barColor =
+              pct >= 80
+                ? 'bg-emerald-500'
+                : pct >= KKM_SCORE
+                  ? 'bg-blue-500'
+                  : pct >= 50
+                    ? 'bg-amber-500'
+                    : 'bg-rose-500';
+            const recBlock =
+              pct < KKM_SCORE
+                ? `<p class="mt-2 rounded-xl bg-amber-50/90 px-3 py-2 text-[11px] leading-relaxed text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+                    <strong>Saran TPACK:</strong> ${escapeHtml(t.recommendation)}
+                  </p>`
+                : '';
+            return `
+              <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-slate-900 dark:text-white">Topik ${t.id}: ${escapeHtml(t.short)}</span>
+                  <span class="font-bold tabular-nums text-slate-700 dark:text-slate-200">${stat.correct}/${stat.total} (${pct}%)</span>
+                </div>
+                <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                  <div class="h-full rounded-full ${barColor} transition-all duration-700" style="width: ${pct}%"></div>
+                </div>
+                ${recBlock}
+              </div>
+            `;
+          })
+          .join('');
+
+        // 2. Per Tipe Pengetahuan
+        const renderSimpleBars = (targetEl, dataMap) => {
+          targetEl.innerHTML = Object.entries(dataMap)
+            .map(([label, stat]) => {
+              const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+              const barColor =
+                pct >= KKM_SCORE ? 'bg-indigo-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+              return `
+                <div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(label)}</span>
+                    <span class="font-bold tabular-nums text-slate-600 dark:text-slate-300">${stat.correct}/${stat.total} (${pct}%)</span>
+                  </div>
+                  <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                    <div class="h-full rounded-full ${barColor} transition-all duration-700" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        };
+
+        renderSimpleBars($('knowledge-breakdown-list'), byKnowledge);
+        renderSimpleBars($('tpack-breakdown-list'), byTpack);
+      }
+
+      function finishExam() {
+        closeConfirmModal();
+        clearInterval(state.timerId);
+
+        const total = state.activeQuestions.length;
+        state.elapsedSec = Math.min(EXAM_DURATION_SEC, Math.max(0, EXAM_DURATION_SEC - state.remainingSec));
+
+        let correct = 0;
+        let wrong = 0;
+        let empty = 0;
+
+        const byTopic = {
+          1: { correct: 0, total: 0 },
+          2: { correct: 0, total: 0 },
+          3: { correct: 0, total: 0 },
+          4: { correct: 0, total: 0 },
+          5: { correct: 0, total: 0 },
+        };
+        const byKnowledge = {};
+        const byTpack = {};
+
+        state.activeQuestions.forEach((q) => {
+          const ans = state.answers[q.id];
+          const isRight = ans !== undefined && ans === q.correct;
+          const kType = TOPICS[q.topicId].knowledgeType;
+
+          byTopic[q.topicId].total += 1;
+          if (!byKnowledge[kType]) byKnowledge[kType] = { correct: 0, total: 0 };
+          byKnowledge[kType].total += 1;
+          if (!byTpack[q.tpack]) byTpack[q.tpack] = { correct: 0, total: 0 };
+          byTpack[q.tpack].total += 1;
+
+          if (ans === undefined) {
+            empty += 1;
+          } else if (isRight) {
+            correct += 1;
+            byTopic[q.topicId].correct += 1;
+            byKnowledge[kType].correct += 1;
+            byTpack[q.tpack].correct += 1;
+          } else {
+            wrong += 1;
+          }
+        });
+
+        const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+        const predicate = getPredicate(score);
+        const nowStr = new Date().toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        const modeLabel = state.mode === 'practice' ? 'Mode Latihan' : 'Mode Ujian CBT';
+
+        state.lastResult = {
+          name: state.studentName || 'Peserta',
+          id: state.studentId || '-',
+          modeLabel,
+          date: nowStr,
+          score,
+          predicate: predicate.label,
+          correct,
+          wrong,
+          empty,
+          total,
+          elapsedFormatted: formatTime(state.elapsedSec),
+          byTopic,
+        };
+
+        saveHistory({
+          name: state.lastResult.name,
+          score,
+          correct,
+          total,
+          modeLabel,
+          date: nowStr,
+        });
+
+        // Perbarui tampilan gauge SVG (gunakan setAttribute untuk elemen SVG)
+        const ring = $('score-ring-circle');
+        ring.setAttribute('class', predicate.ringClass);
+        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+
+        $('result-score').textContent = String(score);
+        const predEl = $('result-predicate');
+        predEl.textContent = predicate.label;
+        predEl.className = predicate.badgeClass;
+
+        $('result-meta').textContent =
+          `${state.lastResult.name} (${state.lastResult.id}) • ${modeLabel} • ${nowStr}`;
+        $('res-correct').textContent = String(correct);
+        $('res-wrong').textContent = String(wrong);
+        $('res-empty').textContent = String(empty);
+        $('res-time').textContent = state.lastResult.elapsedFormatted;
+        $('res-overall-feedback').textContent = predicate.summary;
+
+        renderBreakdowns(byTopic, byKnowledge, byTpack);
+
+        $('review-topic-filter').value = 'all';
+        updateReviewFilterTabsUI();
+        renderReviewList();
+
+        switchView('result');
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            const targetOffset = RING_CIRCUMFERENCE * (1 - score / 100);
+            ring.style.strokeDashoffset = String(targetOffset);
+          }, 80);
+        });
+      }
+
+      // =========================================================================
+      // 11. PEMBAHASAN & EKSPOR REKAP
+      // =========================================================================
+      function updateReviewFilterTabsUI() {
+        $('review-filter-tabs')
+          .querySelectorAll('button')
+          .forEach((btn) => {
+            const active = btn.dataset.filter === state.reviewFilter;
+            btn.className = active
+              ? 'rounded-lg bg-white px-3 py-1.5 text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+              : 'rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white';
+          });
+      }
+
+      function renderReviewList() {
+        const container = $('review-list');
+        if (!container) return;
+
+        const filtered = state.activeQuestions
+          .map((q, examIdx) => ({ q, examIdx }))
+          .filter(({ q }) => {
+            if (state.reviewTopicFilter !== 'all' && String(q.topicId) !== state.reviewTopicFilter) {
+              return false;
+            }
+            const ans = state.answers[q.id];
+            if (state.reviewFilter === 'correct') return ans !== undefined && ans === q.correct;
+            if (state.reviewFilter === 'wrong') return ans !== undefined && ans !== q.correct;
+            if (state.reviewFilter === 'empty') return ans === undefined;
+            return true;
+          });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">Tidak ada soal yang sesuai dengan filter yang dipilih.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map(({ q, examIdx }) => {
+            const topic = TOPICS[q.topicId];
+            const ans = state.answers[q.id];
+            const isEmpty = ans === undefined;
+            const isRight = !isEmpty && ans === q.correct;
+
+            const statusBadge = isEmpty
+              ? '<span class="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">Kosong</span>'
+              : isRight
+                ? '<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Benar</span>'
+                : '<span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">Salah</span>';
+
+            const borderCls = isEmpty
+              ? 'border-slate-200 dark:border-slate-700'
+              : isRight
+                ? 'border-emerald-200 dark:border-emerald-500/30'
+                : 'border-rose-200 dark:border-rose-500/30';
+
+            const userIdx = isEmpty ? -1 : q.renderedOptions.findIndex((o) => o.origId === ans);
+            const userLabel =
+              userIdx >= 0
+                ? `${OPTION_LETTERS[userIdx]}. ${q.renderedOptions[userIdx].text}`
+                : 'Tidak dijawab';
+
+            const correctIdx = q.renderedOptions.findIndex((o) => o.origId === q.correct);
+            const correctLabel =
+              correctIdx >= 0
+                ? `${OPTION_LETTERS[correctIdx]}. ${q.renderedOptions[correctIdx].text}`
+                : '';
+
+            const visualHtml =
+              q.visualKey && VISUALS[q.visualKey]
+                ? `<div class="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-950/60">${VISUALS[q.visualKey]}</div>`
+                : '';
+
+            return `
+              <article class="print-break-inside-avoid rounded-2xl border ${borderCls} bg-white p-4 dark:bg-slate-900/60 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-lg bg-slate-900 px-2.5 py-0.5 text-xs font-bold text-white dark:bg-blue-600">
+                      Soal ${examIdx + 1}
+                    </span>
+                    <span class="rounded-lg bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                      Topik ${q.topicId}
+                    </span>
+                    <span class="rounded-lg bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                      ${escapeHtml(q.tpack)}
+                    </span>
+                    <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      ${escapeHtml(topic.knowledgeType)}
+                    </span>
+                  </div>
+                  ${statusBadge}
+                </div>
+
+                <p class="mt-3 text-sm font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+                  ${escapeHtml(q.question)}
+                </p>
+
+                ${visualHtml}
+
+                <div class="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+                  <div class="rounded-xl ${isRight ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200' : isEmpty ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' : 'bg-rose-50 text-rose-900 dark:bg-rose-500/10 dark:text-rose-200'} p-3">
+                    <p class="text-[10px] font-bold uppercase tracking-wider opacity-75">Jawaban Anda</p>
+                    <p class="mt-1 font-medium leading-snug">${escapeHtml(userLabel)}</p>
+                  </div>
+                  <div class="rounded-xl bg-emerald-50/80 p-3 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200">
+                    <p class="text-[10px] font-bold uppercase tracking-wider opacity-75">Kunci Jawaban Benar</p>
+                    <p class="mt-1 font-semibold leading-snug">${escapeHtml(correctLabel)}</p>
+                  </div>
+                </div>
+
+                <div class="mt-3 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300">
+                  <strong class="text-slate-900 dark:text-white">Pembahasan:</strong> ${escapeHtml(q.feedback)}
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      function copySummaryToClipboard() {
+        const res = state.lastResult;
+        if (!res) return;
+
+        const topicLines = Object.values(TOPICS)
+          .map((t) => {
+            const s = res.byTopic[t.id];
+            const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+            return `- Topik ${t.id} (${t.short}): ${s.correct}/${s.total} (${pct}%)`;
+          })
+          .join('\n');
+
+        const summaryText = [
+          'REKAP SKOR CBT — PLTS ATAP SKALA DOMESTIK (TPACK)',
+          `Nama: ${res.name}`,
+          `NIM/Absen: ${res.id}`,
+          `Mode: ${res.modeLabel}`,
+          `Tanggal: ${res.date}`,
+          `Skor Akhir: ${res.score}/100 (${res.predicate})`,
+          `Benar: ${res.correct} | Salah: ${res.wrong} | Kosong: ${res.empty} | Waktu: ${res.elapsedFormatted}`,
+          '',
+          'Rincian per Topik:',
+          topicLines,
+        ].join('\n');
+
+        try {
+          const tempArea = document.createElement('textarea');
+          tempArea.value = summaryText;
+          tempArea.setAttribute('readonly', '');
+          tempArea.style.position = 'fixed';
+          tempArea.style.left = '-9999px';
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(tempArea);
+          if (copied) {
+            showToast('Ringkasan skor berhasil disalin!');
+          } else {
+            showToast('Gagal menyalin otomatis. Silakan gunakan Unduh CSV atau Cetak PDF.');
+          }
+        } catch (err) {
+          showToast('Penyalinan tidak didukung pada peramban ini.');
+        }
+      }
+
+      function csvEscape(val) {
+        const str = String(val ?? '');
+        if (/[",\n\r]/.test(str)) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      }
+
+      function downloadCSV() {
+        const res = state.lastResult;
+        if (!res) return;
+
+        const rows = [
+          ['Rekap CBT PLTS Atap Skala Domestik (TPACK)'],
+          ['Nama', res.name],
+          ['NIM/Absen', res.id],
+          ['Mode', res.modeLabel],
+          ['Tanggal', res.date],
+          ['Skor Akhir', `${res.score}/100`],
+          ['Predikat', res.predicate],
+          ['Benar', res.correct],
+          ['Salah', res.wrong],
+          ['Kosong', res.empty],
+          ['Waktu Pakai', res.elapsedFormatted],
+          [],
+          [
+            'No Urut',
+            'ID Soal Asli',
+            'Topik',
+            'Tipe Pengetahuan',
+            'Dimensi TPACK',
+            'Pertanyaan',
+            'Jawaban Peserta',
+            'Kunci Jawaban',
+            'Status',
+            'Pembahasan',
+          ],
+        ];
+
+        state.activeQuestions.forEach((q, idx) => {
+          const topic = TOPICS[q.topicId];
+          const ans = state.answers[q.id];
+          const status = ans === undefined ? 'Kosong' : ans === q.correct ? 'Benar' : 'Salah';
+          const userIdx = ans === undefined ? -1 : q.renderedOptions.findIndex((o) => o.origId === ans);
+          const correctIdx = q.renderedOptions.findIndex((o) => o.origId === q.correct);
+          const userText =
+            userIdx >= 0 ? `${OPTION_LETTERS[userIdx]}. ${q.renderedOptions[userIdx].text}` : '-';
+          const correctText =
+            correctIdx >= 0
+              ? `${OPTION_LETTERS[correctIdx]}. ${q.renderedOptions[correctIdx].text}`
+              : '-';
+
+          rows.push([
+            idx + 1,
+            q.id,
+            `Topik ${q.topicId}: ${topic.short}`,
+            topic.knowledgeType,
+            q.tpack,
+            q.question,
+            userText,
+            correctText,
+            status,
+            q.feedback,
+          ]);
+        });
+
+        const csvContent = `\uFEFF${rows.map((r) => r.map(csvEscape).join(',')).join('\r\n')}`;
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const safeName = res.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'peserta';
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `rekap_cbt_plts_${safeName}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('File CSV rekap skor sedang diunduh.');
+      }
+
+      // =========================================================================
+      // 12. PENGIKATAN EVENT
+      // =========================================================================
+      function bindEvents() {
+        // Toggle tema gelap/terang
+        $('theme-toggle-btn').addEventListener('click', () => {
+          const isNowDark = !document.documentElement.classList.contains('dark');
+          applyTheme(isNowDark);
+          try {
+            localStorage.setItem(STORAGE_THEME_KEY, isNowDark ? 'dark' : 'light');
+          } catch (err) {
+            // Abaikan
+          }
+        });
+
+        // Sorot kartu pilihan mode CBT
+        document.querySelectorAll('input[name="exam-mode"]').forEach((radio) => {
+          radio.addEventListener('change', updateModeCardsUI);
+        });
+        updateModeCardsUI();
+
+        // Mulai ujian dari formulir beranda
+        $('start-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameInput = $('student-name').value.trim();
+          const idInput = $('student-id').value.trim();
+          const errorEl = $('form-error');
+
+          if (!nameInput) {
+            errorEl.textContent = 'Mohon isi Nama Lengkap Anda sebelum memulai ujian CBT.';
+            errorEl.classList.remove('hidden');
+            $('student-name').focus();
+            return;
+          }
+
+          errorEl.classList.add('hidden');
+          state.studentName = nameInput;
+          state.studentId = idInput;
+          const checkedMode = document.querySelector('input[name="exam-mode"]:checked');
+          state.mode = checkedMode ? checkedMode.value : 'practice';
+          startExam();
+        });
+
+        // Hapus riwayat skor
+        $('clear-history-btn').addEventListener('click', () => {
+          try {
+            localStorage.removeItem(STORAGE_HISTORY_KEY);
+          } catch (err) {
+            // Abaikan
+          }
+          renderHistory();
+          showToast('Riwayat skor telah dibersihkan.');
+        });
+
+        // Cek Jawaban (Mode Latihan)
+        $('btn-check-answer').addEventListener('click', () => {
+          const q = state.activeQuestions[state.currentIndex];
+          if (state.answers[q.id] === undefined) return;
+          state.checked[q.id] = true;
+          renderCurrentQuestion();
+          renderNavGrid();
+        });
+
+        // Tombol Sebelumnya / Ragu / Selanjutnya
+        $('btn-prev').addEventListener('click', () => {
+          if (state.currentIndex > 0) {
+            state.currentIndex -= 1;
+            renderCurrentQuestion();
+            renderNavGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        $('btn-flag').addEventListener('click', () => {
+          const q = state.activeQuestions[state.currentIndex];
+          state.flags[q.id] = !state.flags[q.id];
+          renderCurrentQuestion();
+          renderNavGrid();
+          updateExamStats();
+        });
+
+        $('btn-next').addEventListener('click', () => {
+          if (state.currentIndex < state.activeQuestions.length - 1) {
+            state.currentIndex += 1;
+            renderCurrentQuestion();
+            renderNavGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            openConfirmModal();
+          }
+        });
+
+        // Tombol Selesai & Modal Konfirmasi
+        $('btn-finish-top').addEventListener('click', openConfirmModal);
+        $('btn-finish-sidebar').addEventListener('click', () => {
+          closeMobileDrawer();
+          openConfirmModal();
+        });
+        $('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+        $('modal-confirm-btn').addEventListener('click', finishExam);
+        $('confirm-modal').addEventListener('click', (e) => {
+          if (e.target === $('confirm-modal')) closeConfirmModal();
+        });
+
+        // Drawer Navigasi Mobile
+        $('mobile-nav-toggle').addEventListener('click', openMobileDrawer);
+        $('mobile-nav-close').addEventListener('click', closeMobileDrawer);
+        $('nav-sidebar-backdrop').addEventListener('click', (e) => {
+          if (e.target === $('nav-sidebar-backdrop') && window.innerWidth < 1024) {
+            closeMobileDrawer();
+          }
+        });
+
+        // Filter Pembahasan di Halaman Hasil
+        $('review-filter-tabs')
+          .querySelectorAll('button')
+          .forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.reviewFilter = btn.dataset.filter;
+              updateReviewFilterTabsUI();
+              renderReviewList();
+            });
+          });
+        $('review-topic-filter').addEventListener('change', (e) => {
+          state.reviewTopicFilter = e.target.value;
+          renderReviewList();
+        });
+
+        // Aksi Halaman Hasil
+        $('btn-copy-summary').addEventListener('click', copySummaryToClipboard);
+        $('btn-download-csv').addEventListener('click', downloadCSV);
+        $('btn-print-report').addEventListener('click', () => window.print());
+        $('btn-retry-exam').addEventListener('click', startExam);
+        $('btn-back-home').addEventListener('click', () => {
+          clearInterval(state.timerId);
+          renderHistory();
+          switchView('welcome');
+        });
+
+        // Shortcut Keyboard selama di layar Ujian
+        document.addEventListener('keydown', (e) => {
+          if ($('view-exam').classList.contains('hidden')) return;
+          if (!$('confirm-modal').classList.contains('hidden')) return;
+          const tag = (e.target && e.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+          const key = e.key.toUpperCase();
+          if (key === 'ARROWRIGHT') {
+            if (state.currentIndex < state.activeQuestions.length - 1) {
+              state.currentIndex += 1;
+              renderCurrentQuestion();
+              renderNavGrid();
+            }
+          } else if (key === 'ARROWLEFT') {
+            if (state.currentIndex > 0) {
+              state.currentIndex -= 1;
+              renderCurrentQuestion();
+              renderNavGrid();
+            }
+          } else if (OPTION_LETTERS.includes(key)) {
+            const q = state.activeQuestions[state.currentIndex];
+            if (state.mode === 'practice' && state.checked[q.id]) return;
+            const optIdx = OPTION_LETTERS.indexOf(key);
+            const optObj = q.renderedOptions[optIdx];
+            if (optObj) {
+              state.answers[q.id] = optObj.origId;
+              renderCurrentQuestion();
+              renderNavGrid();
+              updateExamStats();
+            }
+          }
+        });
+      }
+
+      // Jalankan saat halaman siap
+      document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        renderBlueprint();
+        renderHistory();
+        bindEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
