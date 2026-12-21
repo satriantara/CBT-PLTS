@@ -180,7 +180,7 @@
             </h2>
 
             <p class="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
-              Ujian CBT interaktif ini dirancang dari pemetaan TPACK mata kuliah Energi Baru Terbarukan. Menguji pemahaman
+              Ujian CBT interaktif ini dirancang dari pemetaan TPACK mata pelajaran Energi Baru Terbarukan untuk peserta didik <strong class="font-semibold text-slate-800 dark:text-slate-100">SMK Kelas 10</strong>. Menguji pemahaman
               <strong class="font-semibold text-slate-800 dark:text-slate-100">Konsep, Fakta, Prinsip, dan Prosedur</strong>
               beserta integrasi media digital (Canva, Video Animasi, NREL PVWatts Calculator, Web Kalkulator Surya &amp; Google Sheets).
             </p>
@@ -192,8 +192,8 @@
                 <p class="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm">Energi Baru Terbarukan</p>
               </div>
               <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
-                <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Kelas / Semester</p>
-                <p class="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm">Kelas 39 / Smt 5</p>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Sasaran Peserta</p>
+                <p class="mt-0.5 text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm">SMK Kelas 10</p>
               </div>
               <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
                 <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Alokasi Waktu</p>
@@ -201,7 +201,7 @@
               </div>
               <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
                 <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Penyusun TPACK</p>
-                <p class="mt-0.5 truncate text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm" title="I Kadek Satriantara (2415061003)">I Kadek Satriantara</p>
+                <p class="mt-0.5 truncate text-xs font-semibold text-slate-800 dark:text-slate-100 sm:text-sm" title="I Kadek Satriantara (2415061003) — Kelas 39 / Smt 5">I Kadek Satriantara</p>
               </div>
             </div>
           </div>
@@ -219,22 +219,49 @@
                 <input
                   id="student-name"
                   type="text"
-                  placeholder="Contoh: I Kadek Satriantara"
+                  placeholder="Contoh: I Made Aditya Pratama"
                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
                   required
                 />
               </div>
 
-              <div>
-                <label for="student-id" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  NIM / Nomor Absen
-                </label>
-                <input
-                  id="student-id"
-                  type="text"
-                  placeholder="Contoh: 2415061003"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
-                />
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="student-class" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Kelas <span class="text-rose-500">*</span>
+                  </label>
+                  <input
+                    id="student-class"
+                    type="text"
+                    list="kelas-suggestions"
+                    placeholder="Contoh: X TITL 1"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                    required
+                  />
+                  <!-- Saran kelas umum SMK Kelas 10 (tetap bebas ketik manual) -->
+                  <datalist id="kelas-suggestions">
+                    <option value="X TITL 1"></option>
+                    <option value="X TITL 2"></option>
+                    <option value="X TEI 1"></option>
+                    <option value="X TEI 2"></option>
+                    <option value="X TAV 1"></option>
+                    <option value="X TPTU 1"></option>
+                    <option value="X TO 1"></option>
+                    <option value="X TJKT 1"></option>
+                  </datalist>
+                </div>
+
+                <div>
+                  <label for="student-id" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    NIS / No. Absen
+                  </label>
+                  <input
+                    id="student-id"
+                    type="text"
+                    placeholder="Contoh: 12 / 10421"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                  />
+                </div>
               </div>
 
               <!-- Pesan Error Validasi Inline -->
@@ -870,7 +897,7 @@
 
   <!-- ===================== FOOTER RINGKAS ===================== -->
   <footer class="mx-auto max-w-7xl px-4 pb-8 pt-4 text-center text-[11px] text-slate-400 dark:text-slate-500 no-print">
-    CBT Interaktif PLTS Atap Skala Domestik &bull; Disusun mengacu pada Pemetaan TPACK &mdash; I Kadek Satriantara (2415061003) &bull; Kelas 39, Semester 5
+    CBT Interaktif PLTS Atap Skala Domestik (Sasaran: SMK Kelas 10) &bull; Penyusun TPACK: I Kadek Satriantara (2415061003) &mdash; Kelas 39, Semester 5
   </footer>
 
   <!-- ===================== LOGIKA APLIKASI JAVASCRIPT ===================== -->
@@ -1726,7 +1753,7 @@
       // Otomatis memisahkan tab: "Rekap Latihan", "Rekap Ujian CBT", dan "Tes Koneksi"
       const APPS_SCRIPT_TEMPLATE = [
         'var SHEET_HEADERS = [',
-        '  "Waktu Kirim", "Nama Lengkap", "NIM / Absen", "Kelas / Semester",',
+        '  "Waktu Kirim", "Nama Lengkap", "NIS / No. Absen", "Kelas",',
         '  "Mode Pengerjaan", "Skor Akhir", "Predikat", "Benar", "Salah",',
         '  "Kosong", "Waktu Pakai", "Topik 1 (%)", "Topik 2 (%)",',
         '  "Topik 3 (%)", "Topik 4 (%)", "Topik 5 (%)", "Detail Status (Q1-Q30)"',
@@ -1793,7 +1820,7 @@
         '      new Date(),',
         '      safeCell(data.nama),',
         '      "\'" + String(data.nim == null ? "-" : data.nim),',
-        '      safeCell(data.kelas || "Kelas 39 / Smt 5"),',
+        '      safeCell(data.kelas || "-"),',
         '      safeCell(data.mode),',
         '      Number(data.skor || 0),',
         '      safeCell(data.predikat),',
@@ -1824,6 +1851,7 @@
 
       const state = {
         studentName: '',
+        studentClass: '',
         studentId: '',
         mode: 'practice', // 'practice' | 'exam'
         activeQuestions: [], // salinan soal yang sudah diacak & di-map
@@ -2098,7 +2126,7 @@
             return `
               <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/50">
                 <div class="min-w-0">
-                  <p class="truncate text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(item.name)}</p>
+                  <p class="truncate text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(item.name)}${item.kelas ? ` <span class="font-medium text-slate-500 dark:text-slate-400">&bull; ${escapeHtml(item.kelas)}</span>` : ''}</p>
                   <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">
                     ${escapeHtml(item.modeLabel)} &bull; ${escapeHtml(item.date)}
                   </p>
@@ -2198,8 +2226,9 @@
         state.reviewFilter = 'all';
         state.reviewTopicFilter = 'all';
 
+        const classLabel = state.studentClass ? ` • ${state.studentClass}` : '';
         const idLabel = state.studentId ? ` (${state.studentId})` : '';
-        $('exam-student-label').textContent = `${state.studentName || 'Peserta'}${idLabel}`;
+        $('exam-student-label').textContent = `${state.studentName || 'Peserta'}${classLabel}${idLabel}`;
 
         const modeBadge = $('exam-mode-badge');
         if (state.mode === 'practice') {
@@ -2588,6 +2617,7 @@
 
         state.lastResult = {
           name: state.studentName || 'Peserta',
+          kelas: state.studentClass || '-',
           id: state.studentId || '-',
           modeKey: state.mode,
           modeLabel,
@@ -2607,6 +2637,7 @@
 
         saveHistory({
           name: state.lastResult.name,
+          kelas: state.lastResult.kelas,
           score,
           correct,
           total,
@@ -2625,7 +2656,7 @@
         predEl.className = predicate.badgeClass;
 
         $('result-meta').textContent =
-          `${state.lastResult.name} (${state.lastResult.id}) • ${modeLabel} • ${nowStr}`;
+          `${state.lastResult.name} (${state.lastResult.id}) • ${state.lastResult.kelas} • ${modeLabel} • ${nowStr}`;
         $('res-correct').textContent = String(correct);
         $('res-wrong').textContent = String(wrong);
         $('res-empty').textContent = String(empty);
@@ -2789,7 +2820,8 @@
         const summaryText = [
           'REKAP SKOR CBT — PLTS ATAP SKALA DOMESTIK (TPACK)',
           `Nama: ${res.name}`,
-          `NIM/Absen: ${res.id}`,
+          `Kelas: ${res.kelas}`,
+          `NIS/No. Absen: ${res.id}`,
           `Mode: ${res.modeLabel}`,
           `Tanggal: ${res.date}`,
           `Skor Akhir: ${res.score}/100 (${res.predicate})`,
@@ -2834,7 +2866,8 @@
         const rows = [
           ['Rekap CBT PLTS Atap Skala Domestik (TPACK)'],
           ['Nama', res.name],
-          ['NIM/Absen', res.id],
+          ['Kelas', res.kelas],
+          ['NIS/No. Absen', res.id],
           ['Mode', res.modeLabel],
           ['Tanggal', res.date],
           ['Skor Akhir', `${res.score}/100`],
@@ -2984,7 +3017,7 @@
         return {
           nama: res.name,
           nim: res.id,
-          kelas: 'Kelas 39 / Smt 5',
+          kelas: res.kelas || '-',
           modeKey: inferredModeKey,
           mode: res.modeLabel,
           skor: res.score,
@@ -3202,6 +3235,7 @@
         $('start-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const nameInput = $('student-name').value.trim();
+          const classInput = $('student-class').value.trim();
           const idInput = $('student-id').value.trim();
           const errorEl = $('form-error');
 
@@ -3212,8 +3246,16 @@
             return;
           }
 
+          if (!classInput) {
+            errorEl.textContent = 'Mohon isi Kelas Anda (contoh: X TITL 1) sebelum memulai ujian CBT.';
+            errorEl.classList.remove('hidden');
+            $('student-class').focus();
+            return;
+          }
+
           errorEl.classList.add('hidden');
           state.studentName = nameInput;
+          state.studentClass = classInput;
           state.studentId = idInput;
           const checkedMode = document.querySelector('input[name="exam-mode"]:checked');
           state.mode = checkedMode ? checkedMode.value : 'practice';
@@ -3364,7 +3406,7 @@
             const resp = await sendPayloadToSheet(rawUrl, {
               nama: 'TES KONEKSI GURU',
               nim: '000000',
-              kelas: 'Kelas 39 / Smt 5',
+              kelas: 'X TITL 1 (Tes)',
               modeKey: 'test',
               mode: 'Tes Koneksi',
               skor: 100,
